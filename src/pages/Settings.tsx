@@ -5,6 +5,7 @@ import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { Category, CategoryType, Meta, Rule } from "../types";
 import DangerZone from "./DangerZone";
+import SyncCard from "./SyncCard";
 import CategoryEditor from "./CategoryEditor";
 import IconColorPicker from "../IconColorPicker";
 import { CategoryIcon, type Look } from "../categoryLooks";
@@ -83,6 +84,8 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
       <h2>Ajustes</h2>
       <ErrorBox message={error} />
       {info && <div className="alert info">{info}</div>}
+
+      <SyncCard onSynced={reloadMeta} />
 
       <Section
         title="Regras de categorização"
