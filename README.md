@@ -11,4 +11,18 @@ npm run dev
 npm run build          # gera dist/
 ```
 
-Licença [AGPL-3.0](LICENSE).
+## Publicar no Cloudflare (Workers Builds)
+
+| Campo | Valor |
+|---|---|
+| Comando de build | `npm run build` |
+| Comando de implantação | `npx wrangler deploy --assets=dist --name=anoto-frontend --compatibility-date=2026-11-01` |
+| Variável de build | `VITE_API_URL` com o endereço da sua API, sem barra no final |
+
+Troque `anoto-frontend` pelo nome do seu Worker. `VITE_API_URL` é lida no build: se mudar, faça um novo build.
+
+Qualquer outra hospedagem de site estático também serve: publique a pasta `dist`.
+
+## Licença
+
+[AGPL-3.0](LICENSE).
