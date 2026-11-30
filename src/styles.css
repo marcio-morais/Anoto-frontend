@@ -53,6 +53,12 @@
   box-sizing: border-box;
 }
 
+/* the browser's pull to refresh reloads the whole app; PullToRefresh only loads the data again */
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -1812,5 +1818,68 @@ button.account-chip[aria-pressed="true"] {
 }
 .month-data[hidden],
 .tx-body[hidden] {
+  display: none;
+}
+
+/* pull to refresh */
+.ptr {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translate(-50%, 8px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(40, 20, 60, 0.25);
+  pointer-events: none;
+}
+.ptr.busy .ptr-icon {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ptr-spin 0.8s linear infinite;
+}
+@keyframes ptr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr.busy .ptr-icon {
+    animation: none;
+  }
+}
+
+/* month and account controls take the accent, so they read as part of the app */
+.month-picker > button.btn.secondary,
+button.btn.secondary.account-toggle,
+button.account-chip {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.month-picker > button.btn.secondary:hover,
+button.btn.secondary.account-toggle:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+button.account-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* the pill already says it, and the line would push the page down */
+body:has(.ptr.busy) .loading-note {
   display: none;
 }

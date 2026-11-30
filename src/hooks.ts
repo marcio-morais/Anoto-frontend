@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+// the loads of whatever is on screen, for pull to refresh
+const mounted = new Set<() => Promise<void>>();
+
+/** Loads again everything on screen, keeping what is shown until the answers arrive. */
+export const refreshData = () => Promise.all([...mounted].map((reload) => reload()));
+
 /** Loads data on mount and whenever `deps` change. Ignores stale responses. */
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
@@ -12,7 +18,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
   const reload = useCallback(() => {
     const id = ++counter.current;
     setLoading(true);
-    fnRef.current().then(
+    return fnRef.current().then(
       (result) => {
         if (id !== counter.current) return;
         setData(result);
@@ -27,8 +33,12 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
     );
   }, []);
 
+  useEffect(() => {
+    mounted.add(reload);
+    return () => void mounted.delete(reload);
+  }, [reload]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(reload, deps);
+  useEffect(() => void reload(), deps);
   return { data, error, loading, reload };
 }
 

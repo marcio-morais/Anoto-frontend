@@ -83,7 +83,7 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
       <AccountFilter accounts={meta.accounts} scope={scope} onChange={onScope} />
       <ErrorBox message={view.error} />
       {((view.loading && !data) || filtering) && <Skeleton blocks={[130, 160, 150, 200]} />}
-      {view.loading && data && !filtering && <p className="muted" role="status">Carregando…</p>}
+      {view.loading && data && !filtering && <p className="muted loading-note" role="status">Carregando…</p>}
       {data && now && !filtering && (
         <div className={`month-data${view.loading ? " stale" : ""}`}>
           <div className="month-card summary-card">

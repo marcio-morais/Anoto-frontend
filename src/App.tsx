@@ -3,6 +3,8 @@ import { api, getToken, setToken, setUnauthorizedHandler } from "./api";
 import type { Meta } from "./types";
 import Logo from "./Logo";
 import QuickAdd from "./QuickAdd";
+import PullToRefresh from "./PullToRefresh";
+import { refreshData } from "./hooks";
 import { Modal, Skeleton } from "./components";
 import { ALL_ACCOUNTS, scopeView, type AccountScope } from "./accountScope";
 import Login from "./pages/Login";
@@ -186,6 +188,12 @@ export default function App() {
           {user.name.charAt(0).toUpperCase()}
         </button>
       </header>
+
+      {/* only where nothing is being typed into a form */}
+      <PullToRefresh
+        enabled={(tab === "summary" || tab === "transactions" || tab === "reconcile") && !addOpen && !moreOpen}
+        onRefresh={() => Promise.all([reloadMeta(), refreshData()])}
+      />
 
       <main>
         {tab === "summary" && (

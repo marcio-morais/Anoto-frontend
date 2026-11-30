@@ -141,7 +141,7 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
       </AccountFilter>
       <ErrorBox message={list.error ?? summary.error ?? actionError} />
       {first && <Skeleton blocks={[110, 44, 56, 56, 56, 56]} />}
-      {loading && !first && !oldList && !oldTotals && <p className="muted" role="status">Carregando…</p>}
+      {loading && !first && !oldList && !oldTotals && <p className="muted loading-note" role="status">Carregando…</p>}
 
       <div className={`month-data${loading && !oldList && !oldTotals ? " stale" : ""}`} hidden={first}>
         {!allMonths && oldTotals && <Skeleton blocks={[110, 44]} />}
