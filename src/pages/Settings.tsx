@@ -93,8 +93,9 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
         }
       >
         <p className="small muted">
-          Se a descrição contiver o texto da regra (sem acento, maiúscula ou pontuação), a categoria é aplicada na
-          importação, na sincronização e nos lançamentos manuais. A regra mais específica vence ("uber one" antes de "uber").
+          Se uma palavra da descrição começar com o texto da regra (sem acento, maiúscula ou pontuação), a categoria é aplicada na
+          importação, na sincronização e nos lançamentos manuais. Textos com menos de 4 letras precisam ser a palavra inteira. A
+          regra mais específica vence ("uber one" antes de "uber").
         </p>
         <form className="row" onSubmit={addRule}>
           <input value={pattern} onChange={(e) => setPattern(e.target.value)} placeholder="texto da descrição" required />

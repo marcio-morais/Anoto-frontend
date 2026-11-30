@@ -12,10 +12,16 @@ import TxList from "./TxList";
 
 type View = "list" | "calendar" | "categories";
 
-export default function Transactions({ meta, currentUserId }: { meta: Meta; currentUserId: number }) {
-  const [month, setMonth] = useState(currentMonth());
+interface Props {
+  meta: Meta;
+  currentUserId: number;
+  start?: { month: string; category: string | null } | null;
+}
+
+export default function Transactions({ meta, currentUserId, start }: Props) {
+  const [month, setMonth] = useState(start?.month ?? currentMonth());
   const [view, setView] = useState<View>("list");
-  const [category, setCategory] = useState<string | null>(null); // tapped on a bar
+  const [category, setCategory] = useState<string | null>(start?.category ?? null); // tapped on a bar
   const [day, setDay] = useState<number | null>(null); // tapped on the calendar
   const [allMonths, setAllMonths] = useState(false);
   const [categoryId, setCategoryId] = useState("");

@@ -58,6 +58,8 @@ export default function App() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [tab, setTab] = useState<Tab>("summary");
   const [addOpen, setAddOpen] = useState(false);
+  // Lançamentos opened from the Resumo starts on that month and category; the tab bar clears it.
+  const [txStart, setTxStart] = useState<{ month: string; category: string | null } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   // Bumped after a quick add so the visible page reloads its data.
   const [refresh, setRefresh] = useState(0);
@@ -124,6 +126,7 @@ export default function App() {
 
   const go = (id: Tab) => {
     setTab(id);
+    setTxStart(null);
     setMoreOpen(false);
   };
   const inMore = !TABS.find((t) => t.id === tab)?.primary;
@@ -167,8 +170,18 @@ export default function App() {
       </header>
 
       <main>
-        {tab === "summary" && <Summary key={refresh} meta={meta} />}
-        {tab === "transactions" && <Transactions key={refresh} meta={meta} currentUserId={user.id} />}
+        {tab === "summary" && (
+          <Summary
+            key={refresh}
+            meta={meta}
+            onOpenTransactions={(month, category) => {
+              setTxStart({ month, category });
+              setTab("transactions");
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
+        {tab === "transactions" && <Transactions key={refresh} meta={meta} currentUserId={user.id} start={txStart} />}
         {tab === "import" && <ImportPage meta={meta} reloadMeta={reloadMeta} />}
         {tab === "reconcile" && <Reconcile key={refresh} />}
         {tab === "pluggy" && <PluggyPage meta={meta} reloadMeta={reloadMeta} />}
