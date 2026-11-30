@@ -1,7 +1,7 @@
 import { api } from "../api";
 import { useState } from "react";
 import { CategoryIcon, colorOf } from "../categoryLooks";
-import { ErrorBox, MonthPicker, Money } from "../components";
+import { ErrorBox, MonthPicker, Money, Skeleton } from "../components";
 import { brl, currentMonth, monthLabel, shiftMonth } from "../format";
 import { useLoad } from "../hooks";
 import { categoryKey } from "../txView";
@@ -73,7 +73,8 @@ export default function Summary({ meta, onOpenTransactions }: Props) {
         <MonthPicker month={month} onChange={setMonth} />
       </div>
       <ErrorBox message={view.error} />
-      {view.loading && <p className="muted" role="status">Carregando…</p>}
+      {view.loading && !data && <Skeleton blocks={[130, 160, 150, 200]} />}
+      {view.loading && data && <p className="muted" role="status">Carregando…</p>}
       {data && now && (
         <div className={`month-data${view.loading ? " stale" : ""}`}>
           <div className="month-card summary-card">

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { ErrorBox, Money } from "../components";
+import { ErrorBox, Money, Skeleton } from "../components";
 import { SOURCE_LABEL, formatDate } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { Suggestion } from "../types";
@@ -53,7 +53,7 @@ export default function Reconcile() {
       </p>
       <ErrorBox message={error ?? actionError} />
       {info && <div className="alert info">{info}</div>}
-      {loading && !data && <p className="muted">Carregando…</p>}
+      {loading && !data && <Skeleton blocks={[150, 150]} />}
       {data && list.length === 0 && (
         <section className="card">
           <p className="empty">Nenhum par encontrado. Lançamentos manuais sem correspondente no banco aparecem em Lançamentos.</p>

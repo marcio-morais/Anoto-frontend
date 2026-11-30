@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { ErrorBox } from "../components";
+import { ErrorBox, Skeleton } from "../components";
 import { errMsg, useLoad } from "../hooks";
 import type { ItemSyncResult, PluggyItem } from "../types";
 
@@ -39,6 +39,7 @@ export default function SyncCard({ onSynced }: { onSynced: () => Promise<void> }
     <section className="card sync-card">
       <h3>Sincronização do banco</h3>
       <ErrorBox message={error ?? items.error} />
+      {items.loading && !items.data && <Skeleton blocks={[34, 44]} />}
       {items.data && list.length === 0 && <p className="muted">Nenhuma conexão ainda. Adicione na aba Pluggy.</p>}
       {list.length > 0 && (
         <>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
-import { ErrorBox } from "../components";
+import { ErrorBox, Skeleton } from "../components";
 import { KIND_LABEL } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { AccountKind, Meta } from "../types";
@@ -153,6 +153,7 @@ export default function ImportPage({ meta, reloadMeta }: { meta: Meta; reloadMet
 
       <section className="card">
         <h3>Últimas importações</h3>
+        {history.loading && !history.data && <Skeleton blocks={[44, 44, 44]} />}
         {history.data && history.data.length === 0 && <p className="muted">Nenhuma importação ainda.</p>}
         {history.data && history.data.length > 0 && (
           <div className="table-wrap">

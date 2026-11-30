@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
-import { ErrorBox } from "../components";
+import { ErrorBox, Skeleton } from "../components";
 import { brl } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import { KIND_LABEL } from "../format";
@@ -12,7 +12,7 @@ interface DebugAccount {
 }
 
 export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => Promise<void> }) {
-  const { data, error, reload } = useLoad(() => api<{ configured: boolean; items: PluggyItem[] }>("/pluggy/items"), []);
+  const { data, error, loading, reload } = useLoad(() => api<{ configured: boolean; items: PluggyItem[] }>("/pluggy/items"), []);
   const [itemId, setItemId] = useState("");
   const [label, setLabel] = useState("");
   const [ownerId, setOwnerId] = useState("");
@@ -127,7 +127,8 @@ export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMet
             </button>
           </div>
         </div>
-        {items.length === 0 && <p className="empty">Nenhuma conexão cadastrada ainda.</p>}
+        {loading && !data && <Skeleton blocks={[56, 56]} />}
+        {data && items.length === 0 && <p className="empty">Nenhuma conexão cadastrada ainda.</p>}
         {items.length > 0 && (
           <div className="table-wrap">
             <table className="cards">

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { ErrorBox, MonthPicker } from "../components";
+import { ErrorBox, MonthPicker, Skeleton } from "../components";
 import { currentMonth, formatDate } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import { categoryKey } from "../txView";
@@ -108,6 +108,8 @@ export default function Transactions({ meta, currentUserId, start }: Props) {
   );
 
   const loading = list.loading || summary.loading;
+  // nothing to show yet; later changes keep the old rows dimmed instead
+  const first = loading && (!list.data || !summary.data);
 
   return (
     <div className={`tx-page view-${view_}`}>
@@ -116,9 +118,10 @@ export default function Transactions({ meta, currentUserId, start }: Props) {
         <MonthPicker month={month} onChange={changeMonth} />
       </div>
       <ErrorBox message={list.error ?? summary.error ?? actionError} />
-      {loading && <p className="muted" role="status">Carregando…</p>}
+      {first && <Skeleton blocks={[110, 44, 56, 56, 56, 56]} />}
+      {loading && !first && <p className="muted" role="status">Carregando…</p>}
 
-      <div className={`month-data${loading ? " stale" : ""}`}>
+      <div className={`month-data${loading ? " stale" : ""}`} hidden={first}>
         {!allMonths && summary.data && <MonthSummary summary={summary.data} meta={meta} selected={category} onSelect={selectCategory} />}
 
         <div className={`tx-toolbar${filtersOpen ? " open" : ""}`}>

@@ -3,7 +3,7 @@ import { api, getToken, setToken, setUnauthorizedHandler } from "./api";
 import type { Meta } from "./types";
 import Logo from "./Logo";
 import QuickAdd from "./QuickAdd";
-import { Modal } from "./components";
+import { Modal, Skeleton } from "./components";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
@@ -107,7 +107,13 @@ export default function App() {
     await reloadMeta();
   };
 
-  if (booting) return <div className="login-wrap muted">Carregando…</div>;
+  if (booting) {
+    return (
+      <div className="boot">
+        <Skeleton blocks={[48, 140, 120, 120]} />
+      </div>
+    );
+  }
   if (resetToken) {
     return (
       <ResetPassword

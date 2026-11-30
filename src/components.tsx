@@ -49,6 +49,18 @@ export function ErrorBox({ message }: { message: string | null }) {
   return message ? <div className="alert error">{message}</div> : null;
 }
 
+/** Grey blocks where content is on its way. `blocks` are heights in px, roughly those of what will appear. */
+export function Skeleton({ blocks }: { blocks: number[] }) {
+  return (
+    <div className="skeleton-group" role="status">
+      <span className="sr-only">Carregando…</span>
+      {blocks.map((height, i) => (
+        <div key={i} className="skeleton" style={{ height }} aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
 const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString("pt-BR", { month: "long" }));
 
 /** Arrows for the neighbouring months, and a grid to jump to any month of any year. */

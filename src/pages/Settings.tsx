@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api, download } from "../api";
-import { ErrorBox, Section } from "../components";
+import { ErrorBox, Section, Skeleton } from "../components";
 import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { Category, CategoryType, Meta, Rule } from "../types";
@@ -112,6 +112,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
           </select>
           <button className="btn">Adicionar regra</button>
         </form>
+        {rules.loading && !rules.data && <Skeleton blocks={[44, 44, 44]} />}
         {rules.data && (
           <div className="table-wrap">
             <table className="cards list-cards">
