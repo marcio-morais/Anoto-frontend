@@ -99,86 +99,91 @@ export default function Summary({ meta, onOpenTransactions }: Props) {
             </div>
           )}
 
+          {/* two independent columns, so a short card never leaves a hole beside a tall one */}
           <div className="summary-grid">
-            <section className="card committed">
-              <h3>Já comprometido em parcelas</h3>
-              <ul className="bar-list">
-                {committed.map((c) => (
-                  <li key={c.month}>
-                    <span className="bar-month">{monthName(c.month).slice(0, 3)}</span>
-                    <span className="track">
-                      <span style={{ width: `${(c.total / committedMax) * 100}%` }} />
-                    </span>
-                    <b className="num">{brl(c.total)}</b>
-                  </li>
-                ))}
-              </ul>
-              <p className="small muted">Só o que já está registrado como parcela. Contas fixas não entram.</p>
-            </section>
-
-            <section className="card changes">
-              <h3>O que mais mudou</h3>
-              {changes.length === 0 && <p className="empty">Nada mudou em relação a {monthName(data.before.month)}.</p>}
-              <ul className="bar-list">
-                {changes.map((c) => (
-                  <li key={categoryKey(c.id)}>
-                    <CategoryIcon category={look(c.id)} size={28} />
-                    <span className="grow">{c.name}</span>
-                    <b className={`num ${c.delta > 0 ? "neg" : "pos"}`}>
-                      {c.delta > 0 ? "▲" : "▼"} {brl(Math.abs(c.delta))}
-                    </b>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="card top-categories">
-              <div className="card-head">
-                <h3>Maiores categorias</h3>
-                <button type="button" className="link" onClick={() => onOpenTransactions(month, null)}>
-                  Ver todas
-                </button>
-              </div>
-              {top.length === 0 && <p className="empty">Nenhum gasto neste mês.</p>}
-              {top.map((l) => (
-                <button key={categoryKey(l.categoryId)} type="button" className="cat-bar" onClick={() => onOpenTransactions(month, categoryKey(l.categoryId))}>
-                  <CategoryIcon category={look(l.categoryId)} size={28} />
-                  <span className="cat-text">
-                    <span>
-                      <span>{l.category}</span>
-                      <b className="num">{brl(l.total)}</b>
-                    </span>
-                    <span className="track">
-                      <span style={{ width: `${(l.total / topMax) * 100}%`, background: colorOf(look(l.categoryId)?.color) }} />
-                    </span>
-                  </span>
-                </button>
-              ))}
-            </section>
-
-            {settlement && settlement.sharedTotal > 0 && (
-              <section className="card">
-                <h3>Gastos compartilhados</h3>
-                <p>
-                  Total compartilhado no mês: <strong>{brl(settlement.sharedTotal)}</strong>
-                </p>
-                {creditor && debtor ? (
-                  <div className="alert info">
-                    {debtor.name} deve <strong>{brl(Math.min(creditor.net, -debtor.net))}</strong> para {creditor.name}.
-                  </div>
-                ) : (
-                  <div className="alert info">Tudo certo, ninguém deve nada.</div>
-                )}
-                <div className="row">
-                  {settlement.balances.map((b) => (
-                    <span key={b.userId} className="badge">
-                      {b.name}: <Money value={b.net} />
-                    </span>
+            <div className="summary-col">
+              <section className="card committed">
+                <h3>Já comprometido em parcelas</h3>
+                <ul className="bar-list">
+                  {committed.map((c) => (
+                    <li key={c.month}>
+                      <span className="bar-month">{monthName(c.month).slice(0, 3)}</span>
+                      <span className="track">
+                        <span style={{ width: `${(c.total / committedMax) * 100}%` }} />
+                      </span>
+                      <b className="num">{brl(c.total)}</b>
+                    </li>
                   ))}
-                </div>
+                </ul>
+                <p className="small muted">Só o que já está registrado como parcela. Contas fixas não entram.</p>
               </section>
-            )}
+
+              <section className="card changes">
+                <h3>O que mais mudou</h3>
+                {changes.length === 0 && <p className="empty">Nada mudou em relação a {monthName(data.before.month)}.</p>}
+                <ul className="bar-list">
+                  {changes.map((c) => (
+                    <li key={categoryKey(c.id)}>
+                      <CategoryIcon category={look(c.id)} size={28} />
+                      <span className="grow">{c.name}</span>
+                      <b className={`num ${c.delta > 0 ? "neg" : "pos"}`}>
+                        {c.delta > 0 ? "▲" : "▼"} {brl(Math.abs(c.delta))}
+                      </b>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+
+            <div className="summary-col">
+              <section className="card top-categories">
+                <div className="card-head">
+                  <h3>Maiores categorias</h3>
+                  <button type="button" className="link" onClick={() => onOpenTransactions(month, null)}>
+                    Ver todas
+                  </button>
+                </div>
+                {top.length === 0 && <p className="empty">Nenhum gasto neste mês.</p>}
+                {top.map((l) => (
+                  <button key={categoryKey(l.categoryId)} type="button" className="cat-bar" onClick={() => onOpenTransactions(month, categoryKey(l.categoryId))}>
+                    <CategoryIcon category={look(l.categoryId)} size={28} />
+                    <span className="cat-text">
+                      <span>
+                        <span>{l.category}</span>
+                        <b className="num">{brl(l.total)}</b>
+                      </span>
+                      <span className="track">
+                        <span style={{ width: `${(l.total / topMax) * 100}%`, background: colorOf(look(l.categoryId)?.color) }} />
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </section>
+            </div>
           </div>
+
+          {settlement && settlement.sharedTotal > 0 && (
+            <section className="card">
+              <h3>Gastos compartilhados</h3>
+              <p>
+                Total compartilhado no mês: <strong>{brl(settlement.sharedTotal)}</strong>
+              </p>
+              {creditor && debtor ? (
+                <div className="alert info">
+                  {debtor.name} deve <strong>{brl(Math.min(creditor.net, -debtor.net))}</strong> para {creditor.name}.
+                </div>
+              ) : (
+                <div className="alert info">Tudo certo, ninguém deve nada.</div>
+              )}
+              <div className="row">
+                {settlement.balances.map((b) => (
+                  <span key={b.userId} className="badge">
+                    {b.name}: <Money value={b.net} />
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
 
           {now.transfers !== 0 && (
             <p className="muted small">

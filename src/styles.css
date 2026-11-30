@@ -1588,7 +1588,17 @@ button.tx-row.dim {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  align-items: start;
+}
+.summary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+/* the last card grows, so both columns end on the same line */
+.summary-col > .card:last-child {
+  flex: 1;
+  align-content: start;
 }
 .bar-list {
   display: grid;
@@ -1647,8 +1657,17 @@ button.tx-row.dim {
   display: grid;
   gap: 12px;
   align-content: start;
-  max-width: 720px;
   min-width: 0;
+}
+.chat-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .chat-examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .chat-example {
   text-align: left;
@@ -1663,7 +1682,7 @@ button.tx-row.dim {
   gap: 10px;
 }
 .bubble {
-  max-width: 88%;
+  max-width: min(88%, 75ch);
   padding: 10px 14px;
   border-radius: 14px;
   overflow-wrap: anywhere;

@@ -98,11 +98,13 @@ export default function Chat({ chat }: { chat: ReturnType<typeof useChat> }) {
             Pergunte sobre os seus gastos. A pergunta e os lançamentos consultados (descrições, valores, datas e categorias)
             são enviados à Cloudflare. A IA pode errar: confira o que foi consultado.
           </p>
-          {EXAMPLES.map((q) => (
-            <button key={q} className="chat-example" onClick={() => ask(q)}>
-              {q}
-            </button>
-          ))}
+          <div className="chat-examples">
+            {EXAMPLES.map((q) => (
+              <button key={q} className="chat-example" onClick={() => ask(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
         </>
       )}
 
