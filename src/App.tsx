@@ -184,10 +184,13 @@ export default function App() {
         )}
       </main>
 
-      <button className="fab" onClick={() => setAddOpen(true)} aria-label="Anotar um lançamento">
-        {PLUS}
-        Anotar
-      </button>
+      {/* the floating button stays on the day-to-day tabs, so it does not cover forms elsewhere */}
+      {!inMore && (
+        <button className="fab" onClick={() => setAddOpen(true)} aria-label="Anotar um lançamento">
+          {PLUS}
+          Anotar
+        </button>
+      )}
 
       <nav className="tabbar" aria-label="Navegação principal">
         {TABS.filter((t) => t.primary).map((t) => (

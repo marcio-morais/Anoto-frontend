@@ -58,7 +58,7 @@ function CategoryTable({ title, lines, total }: { title: string; lines: Category
                   {isOpen && (
                     <tr className="detail">
                       <td colSpan={4}>
-                        <table>
+                        <table className="cards detail-cards">
                           <thead>
                             <tr>
                               <th>Data</th>
@@ -72,7 +72,7 @@ function CategoryTable({ title, lines, total }: { title: string; lines: Category
                               <tr key={item.id}>
                                 <td>{formatDate(item.date)}</td>
                                 <td>{item.description}</td>
-                                <td>{item.installment ?? ""}</td>
+                                <td data-label={item.installment ? "Parcela" : undefined}>{item.installment ?? ""}</td>
                                 <td className="num">{brl(Math.abs(item.amount))}</td>
                               </tr>
                             ))}

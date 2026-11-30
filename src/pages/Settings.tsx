@@ -111,7 +111,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
         </form>
         {rules.data && (
           <div className="table-wrap">
-            <table>
+            <table className="cards list-cards">
               <thead>
                 <tr>
                   <th>Contém</th>
@@ -151,7 +151,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
           <button className="btn">Adicionar</button>
         </form>
         <div className="table-wrap">
-          <table>
+          <table className="cards list-cards">
             <tbody>
               {meta.categories.map((c) => (
                 <tr key={c.id}>
@@ -172,7 +172,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
       <section className="card">
         <h3>Contas e cartões</h3>
         <div className="table-wrap">
-          <table>
+          <table className="cards">
             <thead>
               <tr>
                 <th>Nome</th>
@@ -184,13 +184,13 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
             <tbody>
               {meta.accounts.map((a) => (
                 <tr key={a.id}>
-                  <td>
+                  <td data-label="Nome">
                     <input
                       defaultValue={a.name}
                       onBlur={(e) => e.target.value.trim() && e.target.value !== a.name && patchAccount(a.id, { name: e.target.value.trim() })}
                     />
                   </td>
-                  <td>
+                  <td data-label="Tipo">
                     <select value={a.kind} onChange={(e) => patchAccount(a.id, { kind: e.target.value })}>
                       {Object.entries(KIND_LABEL).map(([value, label]) => (
                         <option key={value} value={value}>
@@ -199,7 +199,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td data-label="Dono">
                     <select
                       value={a.ownerUserId ?? ""}
                       onChange={(e) => patchAccount(a.id, { ownerUserId: e.target.value ? Number(e.target.value) : null })}

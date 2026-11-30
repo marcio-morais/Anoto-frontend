@@ -33,11 +33,11 @@ export function ErrorBox({ message }: { message: string | null }) {
 
 export function MonthPicker({ month, onChange }: { month: string; onChange: (m: string) => void }) {
   return (
-    <div className="row">
+    <div className="row month-picker">
       <button className="btn secondary small" onClick={() => onChange(shift(month, -1))} aria-label="Mês anterior">
         ←
       </button>
-      <input type="month" value={month} onChange={(e) => e.target.value && onChange(e.target.value)} />
+      <input type="month" aria-label="Mês e ano" value={month} onChange={(e) => e.target.value && onChange(e.target.value)} />
       <button className="btn secondary small" onClick={() => onChange(shift(month, 1))} aria-label="Próximo mês">
         →
       </button>

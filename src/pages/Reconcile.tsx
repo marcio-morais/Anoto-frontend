@@ -69,7 +69,7 @@ export default function Reconcile() {
             <Money value={s.manual.amount} />
           </div>
           <div className="table-wrap">
-            <table>
+            <table className="cards">
               <tbody>
                 {s.candidates.map((c, i) => (
                   <tr key={c.id}>

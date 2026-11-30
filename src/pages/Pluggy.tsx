@@ -130,7 +130,7 @@ export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMet
         {items.length === 0 && <p className="empty">Nenhuma conexão cadastrada ainda.</p>}
         {items.length > 0 && (
           <div className="table-wrap">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th>Nome</th>
@@ -146,8 +146,8 @@ export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMet
                       {item.label}
                       <div className="small muted">{item.itemId}</div>
                     </td>
-                    <td>{item.ownerName}</td>
-                    <td>
+                    <td data-label="Dono">{item.ownerName}</td>
+                    <td data-label="Última sincronização">
                       {item.lastSyncedAt ? new Date(item.lastSyncedAt).toLocaleString("pt-BR") : "nunca"}
                       {item.lastSyncStatus && item.lastSyncStatus !== "ok" && (
                         <div className="small neg">{item.lastSyncStatus}</div>
@@ -207,7 +207,7 @@ export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMet
               <strong>
                 {a.account.name} <span className="badge">{a.account.kind}</span>
               </strong>
-              <table>
+              <table className="cards">
                 <thead>
                   <tr>
                     <th>Descrição</th>
@@ -220,9 +220,9 @@ export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMet
                   {a.sample.map((s, i) => (
                     <tr key={i}>
                       <td>{s.description}</td>
-                      <td>{s.pluggyType ?? "—"}</td>
-                      <td className="num">{brl(s.pluggyAmount)}</td>
-                      <td className={`num ${s.storedAs < 0 ? "neg" : "pos"}`}>{brl(s.storedAs)}</td>
+                      <td data-label="Tipo (Pluggy)">{s.pluggyType ?? "—"}</td>
+                      <td className="num" data-label="Valor (Pluggy)">{brl(s.pluggyAmount)}</td>
+                      <td className={`num ${s.storedAs < 0 ? "neg" : "pos"}`} data-label="Gravado como">{brl(s.storedAs)}</td>
                     </tr>
                   ))}
                   {a.sample.length === 0 && (
@@ -278,12 +278,14 @@ export default function PluggyPage({ meta, reloadMeta }: { meta: Meta; reloadMet
               {found.map((a) => (
                 <label key={a.id} className="inline">
                   <input type="checkbox" checked={selected.has(a.id)} onChange={() => toggleAccount(a.id)} />
-                  {a.name} <span className="badge">{KIND_LABEL[a.kind] ?? a.kind}</span>
-                  {(a.owner || a.last4) && (
-                    <span className="small muted">
-                      {[a.owner, a.last4 && `final ${a.last4}`].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
+                  <span>
+                    {a.name} <span className="badge">{KIND_LABEL[a.kind] ?? a.kind}</span>{" "}
+                    {(a.owner || a.last4) && (
+                      <span className="small muted">
+                        {[a.owner, a.last4 && `final ${a.last4}`].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </span>
                 </label>
               ))}
               {selected.size === 0 && <div className="alert warn">Nenhuma conta marcada: nada será importado.</div>}

@@ -134,13 +134,12 @@ export default function TransactionForm({ meta, currentUserId, editing, onClose,
             <input type="checkbox" checked={isShared} onChange={(e) => setIsShared(e.target.checked)} /> Gasto compartilhado
           </label>
           {isShared && (
-            <label className="inline small muted">
+            <label className="inline small muted split-field">
               % de quem pagou
               <input
                 inputMode="decimal"
                 value={splitPercent}
                 onChange={(e) => setSplitPercent(e.target.value)}
-                style={{ width: 70 }}
               />
             </label>
           )}

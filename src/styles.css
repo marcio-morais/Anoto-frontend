@@ -914,3 +914,188 @@ td select {
 .snapshot-list { list-style: none; margin: 0; padding: 0; }
 .snapshot-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid rgb(128 128 128 / 25%); }
 .snapshot-list .grow { flex: 1 1 180px; }
+
+/* ---- Phones ---------------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  /* one size for every control: 44px to touch, 16px text so iOS does not zoom on focus */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  label.field > input:not(.amount-input),
+  label.field > select,
+  label.field > textarea {
+    font-size: 16px;
+    width: 100%;
+  }
+  button.btn,
+  button.btn.small,
+  .pw-toggle,
+  button.link {
+    min-height: 44px;
+  }
+  button.avatar {
+    width: 44px;
+    height: 44px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  label.inline {
+    min-height: 44px;
+  }
+
+  /* forms and filters use the whole line */
+  .filters,
+  .filters-extra.open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .filters select {
+    max-width: none;
+  }
+  .filters input:not([type="checkbox"]) {
+    width: 100%;
+  }
+  form.row > input,
+  form.row > select,
+  form.row > button,
+  details .row > * {
+    width: 100%;
+  }
+  input[type="file"] {
+    width: 100%;
+    min-width: 0;
+  }
+  input[type="file"]::file-selector-button {
+    display: block;
+    min-height: 36px;
+    margin: 0 0 6px;
+  }
+  .split-field {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .split-field input {
+    width: 96px;
+  }
+
+  /* month: arrows at the edges, the field takes what is left */
+  .month-picker {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    width: 100%;
+  }
+  .month-picker button.btn {
+    padding: 0;
+  }
+  .month-picker input {
+    width: 100%;
+  }
+
+  /* wide tables become one card per row */
+  table.cards,
+  table.cards tbody,
+  table.cards tr,
+  table.cards td {
+    display: block;
+  }
+  table.cards thead {
+    display: none;
+  }
+  table.cards tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  table.cards td {
+    width: auto !important; /* beats the desktop column widths set inline */
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  table.cards td:empty {
+    display: none;
+  }
+  table.cards td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  table.cards td[data-label="Nome"]::before,
+  table.cards td[data-label="Tipo"]::before,
+  table.cards td[data-label="Dono"]::before {
+    display: block;
+  }
+  table.cards td > input:not([type="checkbox"]),
+  table.cards td > select {
+    width: 100%;
+  }
+  table.cards td > button.btn {
+    width: 100%;
+    margin-top: 4px;
+  }
+  table.cards .row {
+    flex-wrap: wrap !important; /* the desktop keeps these actions on one line */
+    gap: 8px !important;
+  }
+  /* category detail: description and amount, then date and installment */
+  tr.detail table.cards td {
+    border-bottom: 0;
+  }
+  table.detail-cards {
+    padding: 0 10px;
+  }
+  table.detail-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+  table.detail-cards td:nth-child(2) {
+    grid-area: 1 / 1;
+  }
+  table.detail-cards td:nth-child(4) {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+  table.detail-cards td:nth-child(1) {
+    grid-area: 2 / 1;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  table.detail-cards td:nth-child(3) {
+    grid-area: 2 / 2;
+    text-align: right;
+    font-size: 0.8rem;
+  }
+
+  /* short rows (rules, categories): text on the left, action on the right */
+  table.list-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+  }
+  table.list-cards td {
+    grid-column: 1;
+  }
+  table.list-cards td:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  table.list-cards td:last-child > button.btn {
+    margin: 0;
+  }
+
+  /* keep the category dot on the same line as its text */
+  .tx-where {
+    flex: 1 1 calc(100% - 24px);
+  }
+}

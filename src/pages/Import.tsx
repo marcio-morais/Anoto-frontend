@@ -156,7 +156,7 @@ export default function ImportPage({ meta, reloadMeta }: { meta: Meta; reloadMet
         {history.data && history.data.length === 0 && <p className="muted">Nenhuma importação ainda.</p>}
         {history.data && history.data.length > 0 && (
           <div className="table-wrap">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th>Quando</th>
@@ -168,12 +168,12 @@ export default function ImportPage({ meta, reloadMeta }: { meta: Meta; reloadMet
               <tbody>
                 {history.data.map((h) => (
                   <tr key={h.id}>
-                    <td>{new Date(h.importedAt).toLocaleString("pt-BR")}</td>
+                    <td data-label="Quando">{new Date(h.importedAt).toLocaleString("pt-BR")}</td>
                     <td>
                       {h.fileName} <span className="badge">{h.sourceType.toUpperCase()}</span>
                     </td>
-                    <td>{h.accountName ?? ""}</td>
-                    <td className="num">
+                    <td data-label="Conta">{h.accountName ?? ""}</td>
+                    <td className="num" data-label="Novos / total">
                       {h.rowsNew} / {h.rowsTotal}
                     </td>
                   </tr>
