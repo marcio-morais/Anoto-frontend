@@ -88,7 +88,7 @@ export default function QuickAdd({ currentUserId, onAdded, onClose }: { currentU
         </button>
         <p className="small muted">
           Entra como lançamento de hoje, com a categoria automática pelas suas regras. Para parcela, vencimento ou gasto
-          compartilhado, use Novo lançamento na aba Lançamentos.
+          compartilhado, use Lançamento completo na aba Lançamentos.
         </p>
       </form>
     </div>

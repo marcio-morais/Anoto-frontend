@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { brl, monthLabel } from "./format";
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -49,22 +49,77 @@ export function ErrorBox({ message }: { message: string | null }) {
   return message ? <div className="alert error">{message}</div> : null;
 }
 
+const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString("pt-BR", { month: "long" }));
+
+/** Arrows for the neighbouring months, and a grid to jump to any month of any year. */
 export function MonthPicker({ month, onChange }: { month: string; onChange: (m: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [year, setYear] = useState(Number(month.slice(0, 4)));
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const escape = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", outside);
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   return (
-    <div className="row month-picker">
-      <button className="btn secondary small" onClick={() => onChange(shift(month, -1))} aria-label="Mês anterior">
+    <div className="month-picker" ref={box}>
+      <button type="button" className="btn secondary" onClick={() => onChange(shift(month, -1))} aria-label="Mês anterior">
         ←
       </button>
-      {/* on phones the app draws the field and the real input sits invisible on top, to open the system picker */}
-      <span className="month-field">
-        <span className="month-text" aria-hidden="true">
-          {monthLabel(month)}
-        </span>
-        <input type="month" aria-label="Mês e ano" value={month} onChange={(e) => e.target.value && onChange(e.target.value)} />
-      </span>
-      <button className="btn secondary small" onClick={() => onChange(shift(month, 1))} aria-label="Próximo mês">
+      <button
+        type="button"
+        className="btn secondary month-current"
+        aria-expanded={open}
+        aria-label={`Escolher mês: ${monthLabel(month)}`}
+        onClick={() => {
+          setYear(Number(month.slice(0, 4)));
+          setOpen((o) => !o);
+        }}
+      >
+        {monthLabel(month)}
+      </button>
+      <button type="button" className="btn secondary" onClick={() => onChange(shift(month, 1))} aria-label="Próximo mês">
         →
       </button>
+      {open && (
+        <div className="month-grid">
+          <div className="month-year">
+            <button type="button" className="btn secondary" onClick={() => setYear((y) => y - 1)} aria-label="Ano anterior">
+              ←
+            </button>
+            <b>{year}</b>
+            <button type="button" className="btn secondary" onClick={() => setYear((y) => y + 1)} aria-label="Próximo ano">
+              →
+            </button>
+          </div>
+          {MONTHS.map((name, i) => {
+            const value = `${year}-${String(i + 1).padStart(2, "0")}`;
+            return (
+              <button
+                key={value}
+                type="button"
+                className="month-cell"
+                aria-pressed={value === month}
+                aria-label={`${name} de ${year}`}
+                onClick={() => {
+                  onChange(value);
+                  setOpen(false);
+                }}
+              >
+                {name.slice(0, 3)}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
