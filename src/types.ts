@@ -9,6 +9,9 @@ export interface Category {
   id: number;
   name: string;
   type: CategoryType;
+  icon: string | null;
+  color: string | null;
+  hidden: boolean;
 }
 
 export type AccountKind = "checking" | "credit" | "cash" | "other";

@@ -1096,7 +1096,7 @@ td select {
 
   /* keep the category dot on the same line as its text */
   .tx-where {
-    flex: 1 1 calc(100% - 24px);
+    flex: 1 1 calc(100% - 30px); /* room for the 22px category icon and the gap */
   }
 }
 
@@ -1206,5 +1206,102 @@ button.section-toggle {
     width: 100%;
     height: 100%;
     opacity: 0;
+  }
+}
+
+/* category icons and the icon/colour picker */
+.category-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30%;
+  color: #fff;
+  vertical-align: middle;
+}
+.category-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.picker {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+.picker-panel {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.picker-colors {
+  display: grid;
+  grid-template-columns: repeat(5, 44px);
+  justify-content: space-between;
+  gap: 8px;
+}
+button.swatch {
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  cursor: pointer;
+}
+button.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.picker-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.picker-icons button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.picker-icons button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+form.row > .picker {
+  flex: 1 1 100%;
+}
+
+/* phones: the category table must not scroll sideways now that rows carry an icon */
+@media (max-width: 640px) {
+  .table-wrap table:not(.cards) > thead th,
+  .table-wrap table:not(.cards) > tbody > tr > td {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .category-name {
+    gap: 8px;
+    min-width: 0;
   }
 }

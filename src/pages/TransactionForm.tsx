@@ -97,7 +97,7 @@ export default function TransactionForm({ meta, currentUserId, editing, onClose,
           Categoria
           <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
             <option value="">Automática / sem categoria</option>
-            {meta.categories.map((c) => (
+            {meta.categories.filter((c) => !c.hidden || c.id === editing?.categoryId).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

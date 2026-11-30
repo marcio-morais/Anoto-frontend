@@ -59,9 +59,6 @@ export const TYPE_LABEL: Record<string, string> = {
   transfer: "Transferência (fora do resumo)",
 };
 
-/** Stable chart color for a category (one of --c1..--c6 from styles.css). */
-export const categoryColor = (id: number | null | undefined): string => `var(--c${((id ?? 0) % 6) + 1})`;
-
 /** "sex., 16 de out." for day headers. */
 export function dayLabel(iso: string): string {
   return new Date(iso.slice(0, 10) + "T00:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });

@@ -3,8 +3,11 @@ import { api, download } from "../api";
 import { ErrorBox, Section } from "../components";
 import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
-import type { CategoryType, Meta, Rule } from "../types";
+import type { Category, CategoryType, Meta, Rule } from "../types";
 import DangerZone from "./DangerZone";
+import CategoryEditor from "./CategoryEditor";
+import IconColorPicker from "../IconColorPicker";
+import { CategoryIcon, type Look } from "../categoryLooks";
 
 export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => Promise<void> }) {
   const rules = useLoad(() => api<Rule[]>("/rules"), []);
@@ -12,6 +15,8 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
   const [info, setInfo] = useState<string | null>(null);
   const [catName, setCatName] = useState("");
   const [catType, setCatType] = useState<CategoryType>("expense");
+  const [catLook, setCatLook] = useState<Look>({ icon: "tag", color: "slate" });
+  const [editing, setEditing] = useState<Category | null>(null);
   const [pattern, setPattern] = useState("");
   const [ruleCategory, setRuleCategory] = useState("");
 
@@ -28,19 +33,12 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
   const addCategory = (e: FormEvent) => {
     e.preventDefault();
     return guard(async () => {
-      await api("/categories", { method: "POST", body: { name: catName.trim(), type: catType } });
+      await api("/categories", { method: "POST", body: { name: catName.trim(), type: catType, ...catLook } });
       setCatName("");
+      setCatLook({ icon: "tag", color: "slate" });
       await reloadMeta();
     });
   };
-
-  const removeCategory = (id: number, name: string) =>
-    guard(async () => {
-      if (!window.confirm(`Excluir a categoria "${name}"? Os lançamentos dela ficam sem categoria e as regras dela somem.`)) return;
-      await api(`/categories/${id}`, { method: "DELETE" });
-      await reloadMeta();
-      rules.reload();
-    });
 
   const addRule = (e: FormEvent) => {
     e.preventDefault();
@@ -102,7 +100,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
           <input value={pattern} onChange={(e) => setPattern(e.target.value)} placeholder="texto da descrição" required />
           <select value={ruleCategory} onChange={(e) => setRuleCategory(e.target.value)} required>
             <option value="">Categoria…</option>
-            {meta.categories.map((c) => (
+            {meta.categories.filter((c) => !c.hidden).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
@@ -148,6 +146,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
               </option>
             ))}
           </select>
+          <IconColorPicker value={catLook} onChange={setCatLook} />
           <button className="btn">Adicionar</button>
         </form>
         <div className="table-wrap">
@@ -155,11 +154,17 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
             <tbody>
               {meta.categories.map((c) => (
                 <tr key={c.id}>
-                  <td>{c.name}</td>
+                  <td>
+                    <span className="category-name">
+                      <CategoryIcon category={c} />
+                      {c.name}
+                      {c.hidden && <span className="badge">oculta</span>}
+                    </span>
+                  </td>
                   <td className="muted small">{TYPE_LABEL[c.type]}</td>
                   <td className="num">
-                    <button className="btn danger small" onClick={() => removeCategory(c.id, c.name)}>
-                      Excluir
+                    <button className="btn secondary small" onClick={() => setEditing(c)} aria-label={`Editar ${c.name}`}>
+                      Editar
                     </button>
                   </td>
                 </tr>
@@ -168,6 +173,17 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
           </table>
         </div>
       </Section>
+
+      {editing && (
+        <CategoryEditor
+          category={editing}
+          onClose={() => setEditing(null)}
+          onSaved={async () => {
+            await reloadMeta();
+            rules.reload();
+          }}
+        />
+      )}
 
       <Section title="Contas e cartões">
         <div className="table-wrap">

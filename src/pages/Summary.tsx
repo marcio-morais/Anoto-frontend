@@ -1,11 +1,12 @@
 import { Fragment, useState } from "react";
 import { api } from "../api";
 import { ErrorBox, MonthPicker, Money } from "../components";
-import { brl, categoryColor, currentMonth, formatDate, monthLabel } from "../format";
+import { brl, currentMonth, formatDate, monthLabel } from "../format";
+import { CategoryIcon, colorOf } from "../categoryLooks";
 import { useLoad } from "../hooks";
 import type { CategoryLine, Meta, Suggestion, Summary as SummaryData } from "../types";
 
-function CategoryTable({ title, lines, total }: { title: string; lines: CategoryLine[]; total: number }) {
+function CategoryTable({ title, lines, total, categories }: { title: string; lines: CategoryLine[]; total: number; categories: Meta["categories"] }) {
   const [open, setOpen] = useState<string | null>(null);
   if (lines.length === 0) {
     return (
@@ -41,7 +42,10 @@ function CategoryTable({ title, lines, total }: { title: string; lines: Category
                   <tr>
                     <td>
                       <button className="link" onClick={() => setOpen(isOpen ? null : key)}>
-                        <i className="dot" style={{ background: categoryColor(line.categoryId) }} /> {line.category}
+                        <span className="category-name">
+                          <CategoryIcon category={categories.find((c) => c.id === line.categoryId)} size={24} />
+                          {line.category}
+                        </span>
                       </button>
                     </td>
                     <td className="num">{line.count}</td>
@@ -49,7 +53,7 @@ function CategoryTable({ title, lines, total }: { title: string; lines: Category
                     <td className="hide-sm">
                       <div className="row">
                         <div className="bar" style={{ flex: 1 }}>
-                          <span style={{ width: `${pct}%`, background: categoryColor(line.categoryId) }} />
+                          <span style={{ width: `${pct}%`, background: colorOf(categories.find((c) => c.id === line.categoryId)?.color) }} />
                         </div>
                         <span className="small muted num">{pct.toFixed(0)}%</span>
                       </div>
@@ -177,8 +181,8 @@ export default function Summary({ meta }: { meta: Meta }) {
             </section>
           )}
 
-          <CategoryTable title="Despesas por categoria" lines={data.expenseByCategory} total={data.expense} />
-          <CategoryTable title="Receitas" lines={data.incomeByCategory} total={data.income} />
+          <CategoryTable title="Despesas por categoria" lines={data.expenseByCategory} total={data.expense} categories={meta.categories} />
+          <CategoryTable title="Receitas" lines={data.incomeByCategory} total={data.income} categories={meta.categories} />
           {meta.categories.length === 0 && <p className="muted">Nenhuma categoria cadastrada.</p>}
         </div>
       )}

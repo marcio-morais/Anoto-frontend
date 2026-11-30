@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { api } from "../api";
 import { ErrorBox, MonthPicker, Money } from "../components";
-import { SOURCE_LABEL, categoryColor, currentMonth, dayLabel, formatDate } from "../format";
+import { SOURCE_LABEL, currentMonth, dayLabel, formatDate } from "../format";
+import { CategoryIcon } from "../categoryLooks";
 import { errMsg, useLoad } from "../hooks";
 import type { Meta, Tx } from "../types";
 import TransactionForm from "./TransactionForm";
@@ -97,6 +98,7 @@ export default function Transactions({ meta, currentUserId }: { meta: Meta; curr
               {meta.categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
+                  {c.hidden ? " (oculta)" : ""}
                 </option>
               ))}
             </select>
@@ -174,7 +176,7 @@ export default function Transactions({ meta, currentUserId }: { meta: Meta; curr
                         aria-label="Categoria"
                       >
                         <option value="">—</option>
-                        {meta.categories.map((c) => (
+                        {meta.categories.filter((c) => !c.hidden || c.id === tx.categoryId).map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.name}
                           </option>
@@ -232,7 +234,7 @@ export default function Transactions({ meta, currentUserId }: { meta: Meta; curr
                       <span className="tx-desc">{tx.description}</span>
                       <Money value={tx.amount} />
                       <span className="tx-meta">
-                        <i className="dot" style={{ background: categoryColor(tx.categoryId) }} />
+                        <CategoryIcon category={meta.categories.find((c) => c.id === tx.categoryId)} size={22} />
                         <span className="tx-where">
                           {tx.categoryName ?? "Sem categoria"}
                           {tx.accountName ? ` · ${tx.accountName}` : ""}
