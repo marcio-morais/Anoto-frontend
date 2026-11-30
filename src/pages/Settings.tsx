@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
-import { api } from "../api";
+import { api, download } from "../api";
 import { ErrorBox } from "../components";
-import { KIND_LABEL, TYPE_LABEL } from "../format";
+import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { CategoryType, Meta, Rule } from "../types";
 
@@ -60,6 +60,17 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
     guard(async () => {
       const res = await api<{ checked: number; updated: number }>("/rules/apply", { method: "POST", body: {} });
       setInfo(`${res.updated} de ${res.checked} lançamentos sem categoria foram categorizados.`);
+    });
+
+  const [exporting, setExporting] = useState(false);
+  const exportFile = (path: string, fileName: string) =>
+    guard(async () => {
+      setExporting(true);
+      try {
+        await download(path, fileName);
+      } finally {
+        setExporting(false);
+      }
     });
 
   const patchAccount = (id: number, body: Record<string, unknown>) =>
@@ -223,6 +234,30 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
               )}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="card">
+        <h3>Exportar dados</h3>
+        <p className="small muted">
+          A planilha traz todos os lançamentos, para abrir no Excel. O backup completo guarda também contas, categorias,
+          regras e usuários (sem senhas). Os arquivos têm seus dados financeiros: guarde em lugar seguro.
+        </p>
+        <div className="row">
+          <button
+            className="btn"
+            disabled={exporting}
+            onClick={() => exportFile("/export/transactions.csv", `anoto-${todayIso()}.csv`)}
+          >
+            Planilha (CSV)
+          </button>
+          <button
+            className="btn secondary"
+            disabled={exporting}
+            onClick={() => exportFile("/export/backup.json", `anoto-backup-${todayIso()}.json`)}
+          >
+            Backup completo (JSON)
+          </button>
         </div>
       </section>
     </>

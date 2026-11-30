@@ -25,6 +25,25 @@ interface Options {
   form?: FormData;
 }
 
+/** Fetches a file from the API (the token goes in a header, so a plain link would not work) and saves it. */
+export async function download(path: string, fileName: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/api${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  } catch {
+    throw new ApiError(0, "Não foi possível falar com o servidor. Verifique a conexão e a URL da API.");
+  }
+  if (res.status === 401) onUnauthorized();
+  if (!res.ok) throw new ApiError(res.status, `Erro ${res.status} ao exportar`);
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // revoking right away can cancel the download in some browsers
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export async function api<T = unknown>(path: string, opts: Options = {}): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
