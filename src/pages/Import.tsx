@@ -127,6 +127,7 @@ export default function ImportPage({ meta, reloadMeta }: { meta: Meta; reloadMet
             <select value={newKind} onChange={(e) => setNewKind(e.target.value as AccountKind)}>
               <option value="credit">Cartão de crédito</option>
               <option value="checking">Conta corrente</option>
+              <option value="savings">Conta poupança</option>
               <option value="cash">Dinheiro</option>
               <option value="other">Outra</option>
             </select>

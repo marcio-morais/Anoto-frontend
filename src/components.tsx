@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { scopeView, type AccountScope } from "./accountScope";
 import { brl, monthLabel } from "./format";
-import type { Account } from "./types";
+import type { Account, AccountKind } from "./types";
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
@@ -41,36 +42,63 @@ export function Section({ title, action, children }: { title: string; action?: R
   );
 }
 
-const ACCOUNT_GROUPS = [
-  { kind: "credit", label: "Cartões" },
-  { kind: "checking", label: "Contas correntes" },
-] as const;
+const KIND_CHIP: Record<AccountKind, string> = { checking: "Conta corrente", savings: "Poupança", credit: "Cartão", cash: "Dinheiro", other: "Outras" };
 
 /** `?accounts=` for the API; no selection means every account. */
 export const accountsParam = (ids: number[]) => (ids.length ? ids.join(",") : "");
 
-/** Which accounts the Resumo and Lançamentos show. An empty selection means all of them. */
-export function AccountFilter({ accounts, selected, onChange }: { accounts: Account[]; selected: number[]; onChange: (ids: number[]) => void }) {
-  const usable = accounts.filter((a) => a.syncEnabled !== false);
-  if (usable.length < 2) return null;
-
-  const isExactly = (ids: number[]) => ids.length === selected.length && ids.every((id) => selected.includes(id));
-  const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
-  const chip = (label: string, pressed: boolean, onClick: () => void) => (
-    <button key={label} type="button" className="account-chip" aria-pressed={pressed} onClick={onClick}>
-      {label}
-    </button>
+/** One line of the filter: a label and chips of which exactly one is pressed. */
+export function ChipRow<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="chip-row" role="group" aria-label={label}>
+      <span className="chip-label" aria-hidden="true">{label}</span>
+      <div className="chips">
+        {options.map((o) => (
+          <button key={o.value} type="button" className="account-chip" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
+}
+
+interface FilterProps {
+  accounts: Account[];
+  scope: AccountScope;
+  onChange: (s: AccountScope) => void;
+  /** extra rows of one screen, and what they have chosen (shown while collapsed) */
+  children?: ReactNode;
+  note?: string;
+}
+
+/** Which accounts the Resumo and Lançamentos show: connection, then type. On phones it opens from one button. */
+export function AccountFilter({ accounts, scope, onChange, children, note }: FilterProps) {
+  const [open, setOpen] = useState(false);
+  const view = scopeView(accounts, scope);
+  const chosen = [view.sources.find((s) => s.key === view.source)?.label, view.kind && KIND_CHIP[view.kind], note].filter(Boolean).join(" · ");
+  const pickSource = (source: string) => {
+    // keep the type only if the new source has it, so it does not come back later by surprise
+    const next = { source, kind: view.kind };
+    onChange({ source, kind: scopeView(accounts, next).kind });
+  };
+
+  if (view.sources.length < 2 && view.kinds.length < 2 && !children) return null;
 
   return (
-    <div className="account-filter" role="group" aria-label="Contas exibidas">
-      {chip("Todas", selected.length === 0, () => onChange([]))}
-      {ACCOUNT_GROUPS.map(({ kind, label }) => {
-        const ids = usable.filter((a) => a.kind === kind).map((a) => a.id);
-        // pointless when no account, or every account, is of this kind
-        return ids.length > 0 && ids.length < usable.length ? chip(label, isExactly(ids), () => onChange(ids)) : null;
-      })}
-      {usable.map((a) => chip(a.name.trim(), selected.includes(a.id), () => toggle(a.id)))}
+    <div className={`account-filter${open ? " open" : ""}`}>
+      <button type="button" className="btn secondary account-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        Contas: {chosen || "todas"} {open ? "▴" : "▾"}
+      </button>
+      {view.sources.length > 1 && (
+        <ChipRow label="Conexão" value={view.source} onChange={pickSource}
+          options={[{ value: "", label: "Todas" }, ...view.sources.map((s) => ({ value: s.key, label: s.label }))]} />
+      )}
+      {view.kinds.length > 1 && (
+        <ChipRow<AccountKind | ""> label="Tipo" value={view.kind} onChange={(kind) => onChange({ source: view.source, kind })}
+          options={[{ value: "", label: "Tudo" }, ...view.kinds.map((k) => ({ value: k, label: KIND_CHIP[k] }))]} />
+      )}
+      {children}
     </div>
   );
 }

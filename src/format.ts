@@ -48,6 +48,7 @@ export const SOURCE_LABEL: Record<string, string> = {
 
 export const KIND_LABEL: Record<string, string> = {
   checking: "Conta corrente",
+  savings: "Conta poupança",
   credit: "Cartão de crédito",
   cash: "Dinheiro",
   other: "Outra",

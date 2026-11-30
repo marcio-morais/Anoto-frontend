@@ -1,6 +1,7 @@
 import { useState } from "react";
+import type { AccountScope } from "../accountScope";
 import { api } from "../api";
-import { AccountFilter, accountsParam, ErrorBox, MonthPicker, Skeleton } from "../components";
+import { AccountFilter, accountsParam, ChipRow, ErrorBox, MonthPicker, Skeleton } from "../components";
 import { currentMonth, formatDate } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import { categoryKey } from "../txView";
@@ -11,16 +12,24 @@ import TransactionForm from "./TransactionForm";
 import TxList from "./TxList";
 
 type View = "list" | "calendar" | "categories";
+type Direction = "" | "in" | "out";
+
+const DIRECTIONS: { value: Direction; label: string }[] = [
+  { value: "", label: "Tudo" },
+  { value: "in", label: "Entradas" },
+  { value: "out", label: "Saídas" },
+];
 
 interface Props {
   meta: Meta;
   currentUserId: number;
   start?: { month: string; category: string | null } | null;
   accounts: number[];
-  onAccounts: (ids: number[]) => void;
+  scope: AccountScope;
+  onScope: (scope: AccountScope) => void;
 }
 
-export default function Transactions({ meta, currentUserId, start, accounts, onAccounts }: Props) {
+export default function Transactions({ meta, currentUserId, start, accounts, scope, onScope }: Props) {
   const only = accountsParam(accounts);
   const [month, setMonth] = useState(start?.month ?? currentMonth());
   const [view, setView] = useState<View>("list");
@@ -29,13 +38,16 @@ export default function Transactions({ meta, currentUserId, start, accounts, onA
   const [allMonths, setAllMonths] = useState(false);
   const [categoryId, setCategoryId] = useState("");
   const [status, setStatus] = useState("");
+  const [direction, setDirection] = useState<Direction>("");
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Tx | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const list = useLoad(() => {
+  // which filters the loaded entries answer to; the month is not one of them
+  const listKey = [only, categoryId, status, allMonths].join("|");
+  const list = useLoad(async () => {
     const params = new URLSearchParams();
     if (!allMonths) params.set("month", month);
     if (categoryId === "none") params.set("uncategorized", "1");
@@ -43,10 +55,10 @@ export default function Transactions({ meta, currentUserId, start, accounts, onA
     if (only) params.set("accounts", only);
     if (status) params.set("status", status);
     if (search.trim()) params.set("q", search.trim());
-    return api<Tx[]>(`/transactions?${params}`);
+    return { key: listKey, rows: await api<Tx[]>(`/transactions?${params}`) };
   }, [month, allMonths, categoryId, only, status, search]);
   // totals come from the same endpoint as the Resumo, so both screens always agree
-  const summary = useLoad(() => api<Summary>(`/summary?month=${month}${only && `&accounts=${only}`}`), [month, only]);
+  const summary = useLoad(async () => ({ only, ...(await api<Summary>(`/summary?month=${month}${only && `&accounts=${only}`}`)) }), [month, only]);
 
   const changeMonth = (next: string) => {
     setMonth(next);
@@ -56,7 +68,9 @@ export default function Transactions({ meta, currentUserId, start, accounts, onA
   };
 
   const view_: View = allMonths && view === "calendar" ? "list" : view;
-  let rows = list.data ?? [];
+  let rows = list.data?.rows ?? [];
+  // bill payments and transfers are neither: they stay out here as they do from the totals
+  if (direction) rows = rows.filter((t) => t.categoryType !== "transfer" && (direction === "in" ? t.amount > 0 : t.amount < 0));
   if (!allMonths && category !== null) {
     rows = rows.filter((t) => categoryKey(t.categoryId) === category && (category !== "none" || t.amount < 0));
   }
@@ -112,6 +126,9 @@ export default function Transactions({ meta, currentUserId, start, accounts, onA
   const loading = list.loading || summary.loading;
   // nothing to show yet; later changes keep the old rows dimmed instead
   const first = loading && (!list.data || !summary.data);
+  // after a change of filter, what is on screen answers to the old one: show placeholders instead
+  const oldTotals = !first && summary.data !== null && summary.data.only !== only && !summary.error;
+  const oldList = !first && list.data !== null && list.data.key !== listKey && !list.error;
 
   return (
     <div className={`tx-page view-${view_}`}>
@@ -119,13 +136,16 @@ export default function Transactions({ meta, currentUserId, start, accounts, onA
         <h2>Lançamentos</h2>
         <MonthPicker month={month} onChange={changeMonth} />
       </div>
-      <AccountFilter accounts={meta.accounts} selected={accounts} onChange={onAccounts} />
+      <AccountFilter accounts={meta.accounts} scope={scope} onChange={onScope} note={direction ? DIRECTIONS.find((d) => d.value === direction)?.label : undefined}>
+        <ChipRow label="Mostrar" options={DIRECTIONS} value={direction} onChange={setDirection} />
+      </AccountFilter>
       <ErrorBox message={list.error ?? summary.error ?? actionError} />
       {first && <Skeleton blocks={[110, 44, 56, 56, 56, 56]} />}
-      {loading && !first && <p className="muted" role="status">Carregando…</p>}
+      {loading && !first && !oldList && !oldTotals && <p className="muted" role="status">Carregando…</p>}
 
-      <div className={`month-data${loading ? " stale" : ""}`} hidden={first}>
-        {!allMonths && summary.data && <MonthSummary summary={summary.data} meta={meta} selected={category} onSelect={selectCategory} />}
+      <div className={`month-data${loading && !oldList && !oldTotals ? " stale" : ""}`} hidden={first}>
+        {!allMonths && oldTotals && <Skeleton blocks={[110, 44]} />}
+        {!allMonths && !oldTotals && summary.data && <MonthSummary summary={summary.data} meta={meta} selected={category} onSelect={selectCategory} />}
 
         <div className={`tx-toolbar${filtersOpen ? " open" : ""}`}>
           <div className="tabs" role="tablist" aria-label="Visão">
@@ -193,7 +213,8 @@ export default function Transactions({ meta, currentUserId, start, accounts, onA
           </div>
         )}
 
-        <div className="tx-body">
+        {oldList && <Skeleton blocks={[56, 56, 56, 56]} />}
+        <div className="tx-body" hidden={oldList}>
           {view_ === "calendar" && <MonthCalendar month={month} rows={monthRows} selected={day} onSelect={setDay} />}
           <div className="tx-results">
             {list.data && rows.length === 0 && <p className="empty">Nenhum lançamento {allMonths ? "com esses filtros" : `em ${formatDate(`${month}-01`).slice(3)}`}.</p>}

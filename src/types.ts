@@ -14,7 +14,7 @@ export interface Category {
   hidden: boolean;
 }
 
-export type AccountKind = "checking" | "credit" | "cash" | "other";
+export type AccountKind = "checking" | "savings" | "credit" | "cash" | "other";
 
 export interface Account {
   id: number;
@@ -22,6 +22,8 @@ export interface Account {
   kind: AccountKind;
   ownerUserId: number | null;
   fromPluggy: boolean;
+  connectionId?: string | null; // Pluggy connection; absent while the API is older than the web app
+  connection?: string | null; // its name
   syncEnabled: boolean;
 }
 
@@ -124,7 +126,7 @@ export interface PluggyAccountInfo {
   name: string;
   type: string;
   subtype: string | null;
-  kind: "checking" | "credit" | "other";
+  kind: "checking" | "savings" | "credit" | "other";
   owner: string | null;
   last4: string | null;
 }

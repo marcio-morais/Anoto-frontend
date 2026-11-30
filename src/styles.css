@@ -1654,6 +1654,25 @@ button.tx-row.dim {
 
 /* which accounts Resumo and Lançamentos show */
 .account-filter {
+  display: grid;
+  gap: 8px;
+}
+.account-toggle {
+  display: none;
+}
+.chip-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.chip-label {
+  width: 4.5rem;
+  flex: none;
+  line-height: 36px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1676,6 +1695,16 @@ button.account-chip[aria-pressed="true"] {
 @media (max-width: 640px) {
   button.account-chip {
     min-height: 44px;
+  }
+  .chip-label {
+    line-height: 44px;
+  }
+  .account-toggle {
+    display: block;
+    min-height: 44px;
+  }
+  .account-filter:not(.open) .chip-row {
+    display: none;
   }
 }
 
@@ -1781,6 +1810,7 @@ button.account-chip[aria-pressed="true"] {
   margin: 0 auto;
   padding: 24px 16px;
 }
-.month-data[hidden] {
+.month-data[hidden],
+.tx-body[hidden] {
   display: none;
 }
