@@ -1,7 +1,7 @@
 import { api } from "../api";
 import { useState } from "react";
 import { CategoryIcon, colorOf } from "../categoryLooks";
-import { ErrorBox, MonthPicker, Money, Skeleton } from "../components";
+import { AccountFilter, accountsParam, ErrorBox, MonthPicker, Money, Skeleton } from "../components";
 import { brl, currentMonth, monthLabel, shiftMonth } from "../format";
 import { useLoad } from "../hooks";
 import { categoryKey } from "../txView";
@@ -36,26 +36,30 @@ function biggestChanges(now: CategoryLine[], before: CategoryLine[]) {
 
 interface Props {
   meta: Meta;
+  accounts: number[];
+  onAccounts: (ids: number[]) => void;
   onOpenTransactions: (month: string, category: string | null) => void;
 }
 
-export default function Summary({ meta, onOpenTransactions }: Props) {
+export default function Summary({ meta, accounts, onAccounts, onOpenTransactions }: Props) {
   const [month, setMonth] = useState(currentMonth());
-  const load = (m: string) => api<SummaryData>(`/summary?month=${m}`);
+  const only = accountsParam(accounts);
+  const load = (m: string) => api<SummaryData>(`/summary?month=${m}${only && `&accounts=${only}`}`);
   // the chosen month, the one before it and the ones after it (for the installments ahead)
   const view = useLoad(async () => {
     const [now, before, ...ahead] = await Promise.all(
       [0, -1, ...Array.from({ length: MONTHS_AHEAD }, (_, i) => i + 1)].map((d) => load(shiftMonth(month, d))),
     );
     return { now, before, ahead };
-  }, [month]);
+  }, [month, only]);
   const pairs = useLoad(() => api<Suggestion[]>("/reconcile/suggestions"), [month]);
   const possibleDuplicates = pairs.data?.length ?? 0;
 
   const look = (id: number | null) => meta.categories.find((c) => c.id === id);
   const data = view.data;
   const now = data?.now;
-  const settlement = now?.settlement;
+  // who owes whom only makes sense over every account
+  const settlement = only ? undefined : now?.settlement;
   const creditor = settlement?.balances.filter((b) => b.net > 0.005).sort((a, b) => b.net - a.net)[0];
   const debtor = settlement?.balances.filter((b) => b.net < -0.005).sort((a, b) => a.net - b.net)[0];
 
@@ -72,6 +76,7 @@ export default function Summary({ meta, onOpenTransactions }: Props) {
         <h2 className="sr-only">Resumo</h2>
         <MonthPicker month={month} onChange={setMonth} />
       </div>
+      <AccountFilter accounts={meta.accounts} selected={accounts} onChange={onAccounts} />
       <ErrorBox message={view.error} />
       {view.loading && !data && <Skeleton blocks={[130, 160, 150, 200]} />}
       {view.loading && data && <p className="muted" role="status">Carregando…</p>}

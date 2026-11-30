@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { brl, monthLabel } from "./format";
+import type { Account } from "./types";
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
@@ -37,6 +38,40 @@ export function Section({ title, action, children }: { title: string; action?: R
       </div>
       <div className="section-body">{children}</div>
     </section>
+  );
+}
+
+const ACCOUNT_GROUPS = [
+  { kind: "credit", label: "Cartões" },
+  { kind: "checking", label: "Contas correntes" },
+] as const;
+
+/** `?accounts=` for the API; no selection means every account. */
+export const accountsParam = (ids: number[]) => (ids.length ? ids.join(",") : "");
+
+/** Which accounts the Resumo and Lançamentos show. An empty selection means all of them. */
+export function AccountFilter({ accounts, selected, onChange }: { accounts: Account[]; selected: number[]; onChange: (ids: number[]) => void }) {
+  const usable = accounts.filter((a) => a.syncEnabled !== false);
+  if (usable.length < 2) return null;
+
+  const isExactly = (ids: number[]) => ids.length === selected.length && ids.every((id) => selected.includes(id));
+  const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const chip = (label: string, pressed: boolean, onClick: () => void) => (
+    <button key={label} type="button" className="account-chip" aria-pressed={pressed} onClick={onClick}>
+      {label}
+    </button>
+  );
+
+  return (
+    <div className="account-filter" role="group" aria-label="Contas exibidas">
+      {chip("Todas", selected.length === 0, () => onChange([]))}
+      {ACCOUNT_GROUPS.map(({ kind, label }) => {
+        const ids = usable.filter((a) => a.kind === kind).map((a) => a.id);
+        // pointless when no account, or every account, is of this kind
+        return ids.length > 0 && ids.length < usable.length ? chip(label, isExactly(ids), () => onChange(ids)) : null;
+      })}
+      {usable.map((a) => chip(a.name.trim(), selected.includes(a.id), () => toggle(a.id)))}
+    </div>
   );
 }
 

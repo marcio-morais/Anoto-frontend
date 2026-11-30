@@ -64,6 +64,8 @@ export default function App() {
   const [txStart, setTxStart] = useState<{ month: string; category: string | null } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const chat = useChat();
+  // accounts shown by Resumo and Lançamentos; empty means all of them
+  const [accountFilter, setAccountFilter] = useState<number[]>([]);
   // Bumped after a quick add so the visible page reloads its data.
   const [refresh, setRefresh] = useState(0);
   // Signed-out screens: login, "forgot password" and the reset page opened from the e-mail link (?reset=TOKEN).
@@ -82,6 +84,7 @@ export default function App() {
     setUser(null);
     setMeta(null);
     setMoreOpen(false);
+    setAccountFilter([]);
     clearChat();
   }, [clearChat]);
 
@@ -142,6 +145,8 @@ export default function App() {
   };
   const inMore = !TABS.find((t) => t.id === tab)?.primary;
   const tabs = TABS.filter((t) => t.id !== "chat" || meta.chatEnabled);
+  // ids can disappear (a reset or a restore): never filter by an account that no longer exists
+  const accounts = accountFilter.filter((id) => meta.accounts.some((a) => a.id === id));
 
   return (
     <div className="shell">
@@ -186,6 +191,8 @@ export default function App() {
           <Summary
             key={refresh}
             meta={meta}
+            accounts={accounts}
+            onAccounts={setAccountFilter}
             onOpenTransactions={(month, category) => {
               setTxStart({ month, category });
               setTab("transactions");
@@ -193,7 +200,9 @@ export default function App() {
             }}
           />
         )}
-        {tab === "transactions" && <Transactions key={refresh} meta={meta} currentUserId={user.id} start={txStart} />}
+        {tab === "transactions" && (
+          <Transactions key={refresh} meta={meta} currentUserId={user.id} start={txStart} accounts={accounts} onAccounts={setAccountFilter} />
+        )}
         {tab === "chat" && <Chat chat={chat} />}
         {tab === "import" && <ImportPage meta={meta} reloadMeta={reloadMeta} />}
         {tab === "reconcile" && <Reconcile key={refresh} />}

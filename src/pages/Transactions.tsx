@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { ErrorBox, MonthPicker, Skeleton } from "../components";
+import { AccountFilter, accountsParam, ErrorBox, MonthPicker, Skeleton } from "../components";
 import { currentMonth, formatDate } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import { categoryKey } from "../txView";
@@ -16,16 +16,18 @@ interface Props {
   meta: Meta;
   currentUserId: number;
   start?: { month: string; category: string | null } | null;
+  accounts: number[];
+  onAccounts: (ids: number[]) => void;
 }
 
-export default function Transactions({ meta, currentUserId, start }: Props) {
+export default function Transactions({ meta, currentUserId, start, accounts, onAccounts }: Props) {
+  const only = accountsParam(accounts);
   const [month, setMonth] = useState(start?.month ?? currentMonth());
   const [view, setView] = useState<View>("list");
   const [category, setCategory] = useState<string | null>(start?.category ?? null); // tapped on a bar
   const [day, setDay] = useState<number | null>(null); // tapped on the calendar
   const [allMonths, setAllMonths] = useState(false);
   const [categoryId, setCategoryId] = useState("");
-  const [accountId, setAccountId] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -38,13 +40,13 @@ export default function Transactions({ meta, currentUserId, start }: Props) {
     if (!allMonths) params.set("month", month);
     if (categoryId === "none") params.set("uncategorized", "1");
     else if (categoryId) params.set("categoryId", categoryId);
-    if (accountId) params.set("accountId", accountId);
+    if (only) params.set("accounts", only);
     if (status) params.set("status", status);
     if (search.trim()) params.set("q", search.trim());
     return api<Tx[]>(`/transactions?${params}`);
-  }, [month, allMonths, categoryId, accountId, status, search]);
+  }, [month, allMonths, categoryId, only, status, search]);
   // totals come from the same endpoint as the Resumo, so both screens always agree
-  const summary = useLoad(() => api<Summary>(`/summary?month=${month}`), [month]);
+  const summary = useLoad(() => api<Summary>(`/summary?month=${month}${only && `&accounts=${only}`}`), [month, only]);
 
   const changeMonth = (next: string) => {
     setMonth(next);
@@ -117,6 +119,7 @@ export default function Transactions({ meta, currentUserId, start }: Props) {
         <h2>Lançamentos</h2>
         <MonthPicker month={month} onChange={changeMonth} />
       </div>
+      <AccountFilter accounts={meta.accounts} selected={accounts} onChange={onAccounts} />
       <ErrorBox message={list.error ?? summary.error ?? actionError} />
       {first && <Skeleton blocks={[110, 44, 56, 56, 56, 56]} />}
       {loading && !first && <p className="muted" role="status">Carregando…</p>}
@@ -155,17 +158,6 @@ export default function Transactions({ meta, currentUserId, start }: Props) {
                     <option key={c.id} value={c.id}>
                       {c.name}
                       {c.hidden ? " (oculta)" : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                Conta
-                <select value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-                  <option value="">Todas</option>
-                  {meta.accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
                     </option>
                   ))}
                 </select>
