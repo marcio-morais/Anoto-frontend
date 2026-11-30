@@ -1,0 +1,52 @@
+import { useEffect, type ReactNode } from "react";
+import { brl } from "./format";
+
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-label={title}>
+        <div className="card-head">
+          <h2>{title}</h2>
+          <button className="btn secondary small" onClick={onClose}>
+            Fechar
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function Money({ value, signed = true }: { value: number; signed?: boolean }) {
+  const cls = signed ? (value < 0 ? "neg" : value > 0 ? "pos" : "") : "";
+  return <span className={`num ${cls}`}>{brl(value)}</span>;
+}
+
+export function ErrorBox({ message }: { message: string | null }) {
+  return message ? <div className="alert error">{message}</div> : null;
+}
+
+export function MonthPicker({ month, onChange }: { month: string; onChange: (m: string) => void }) {
+  return (
+    <div className="row">
+      <button className="btn secondary small" onClick={() => onChange(shift(month, -1))} aria-label="Mês anterior">
+        ←
+      </button>
+      <input type="month" value={month} onChange={(e) => e.target.value && onChange(e.target.value)} />
+      <button className="btn secondary small" onClick={() => onChange(shift(month, 1))} aria-label="Próximo mês">
+        →
+      </button>
+    </div>
+  );
+}
+
+function shift(month: string, delta: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
