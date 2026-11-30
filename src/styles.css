@@ -1641,3 +1641,65 @@ button.tx-row.dim {
     justify-content: center;
   }
 }
+
+/* chat */
+.chat {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  max-width: 720px;
+  min-width: 0;
+}
+.chat-example {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.chat-log {
+  display: grid;
+  gap: 10px;
+}
+.bubble {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.bubble.user {
+  justify-self: end;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+.bubble.assistant {
+  justify-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.bubble .answer {
+  white-space: pre-wrap;
+}
+.consulted {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.chat-form {
+  position: sticky;
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  background: var(--bg);
+}
+.chat-form input {
+  flex: 1;
+  height: 44px;
+}
+@media (min-width: 900px) {
+  .chat-form {
+    bottom: 0;
+  }
+}

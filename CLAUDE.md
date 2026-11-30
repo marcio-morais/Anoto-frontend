@@ -6,4 +6,6 @@ React + Vite + TypeScript, plain CSS (light/dark, mobile adjustments), tab navig
 
 Code, names and comments in English; user-facing text in Portuguese. Amounts are signed (negative = money out): format only, never flip.
 
+The chat ("Perguntar", shown only when `meta.chatEnabled`) keeps the conversation in memory through `useChat` in `App`; signing out must clear it.
+
 When the API contract changes, update `src/api.ts` and `src/types.ts`. Before finishing a change: `npm run build`.

@@ -29,6 +29,12 @@ export interface Meta {
   users: User[];
   categories: Category[];
   accounts: Account[];
+  chatEnabled?: boolean; // absent while the API is older than the web app
+}
+
+export interface ChatReply {
+  answer: string;
+  queries: string[]; // what was consulted, in Portuguese
 }
 
 export interface Tx {

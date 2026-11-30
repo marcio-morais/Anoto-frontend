@@ -14,8 +14,9 @@ import ImportPage from "./pages/Import";
 import Reconcile from "./pages/Reconcile";
 import PluggyPage from "./pages/Pluggy";
 import Settings from "./pages/Settings";
+import Chat, { useChat } from "./pages/Chat";
 
-type Tab = "summary" | "transactions" | "import" | "reconcile" | "pluggy" | "settings" | "profile";
+type Tab = "summary" | "transactions" | "chat" | "import" | "reconcile" | "pluggy" | "settings" | "profile";
 
 const icon = (d: string): ReactNode => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -27,6 +28,7 @@ const TABS: { id: Tab; label: string; icon: ReactNode; primary: boolean }[] = [
   { id: "summary", label: "Resumo", icon: icon("M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"), primary: true },
   { id: "transactions", label: "Lançamentos", icon: icon("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"), primary: true },
   { id: "reconcile", label: "Conciliação", icon: icon("M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"), primary: true },
+  { id: "chat", label: "Perguntar", icon: icon("M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"), primary: false },
   { id: "import", label: "Importar", icon: icon("M12 4v11M7 10l5 5 5-5M5 20h14"), primary: false },
   { id: "pluggy", label: "Pluggy", icon: icon("M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"), primary: false },
   {
@@ -61,6 +63,7 @@ export default function App() {
   // Lançamentos opened from the Resumo starts on that month and category; the tab bar clears it.
   const [txStart, setTxStart] = useState<{ month: string; category: string | null } | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const chat = useChat();
   // Bumped after a quick add so the visible page reloads its data.
   const [refresh, setRefresh] = useState(0);
   // Signed-out screens: login, "forgot password" and the reset page opened from the e-mail link (?reset=TOKEN).
@@ -73,12 +76,14 @@ export default function App() {
     return token;
   });
 
+  const clearChat = chat.clear;
   const logout = useCallback(() => {
     setToken(null);
     setUser(null);
     setMeta(null);
     setMoreOpen(false);
-  }, []);
+    clearChat();
+  }, [clearChat]);
 
   const reloadMeta = useCallback(async () => {
     setMeta(await api<Meta>("/meta"));
@@ -130,6 +135,7 @@ export default function App() {
     setMoreOpen(false);
   };
   const inMore = !TABS.find((t) => t.id === tab)?.primary;
+  const tabs = TABS.filter((t) => t.id !== "chat" || meta.chatEnabled);
 
   return (
     <div className="shell">
@@ -143,7 +149,7 @@ export default function App() {
           Anotar
         </button>
         <nav className="side-nav">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button key={t.id} className={`nav-item${tab === t.id ? " active" : ""}`} onClick={() => go(t.id)}>
               {t.icon}
               {t.label}
@@ -182,6 +188,7 @@ export default function App() {
           />
         )}
         {tab === "transactions" && <Transactions key={refresh} meta={meta} currentUserId={user.id} start={txStart} />}
+        {tab === "chat" && <Chat chat={chat} />}
         {tab === "import" && <ImportPage meta={meta} reloadMeta={reloadMeta} />}
         {tab === "reconcile" && <Reconcile key={refresh} />}
         {tab === "pluggy" && <PluggyPage meta={meta} reloadMeta={reloadMeta} />}
@@ -224,7 +231,7 @@ export default function App() {
       {moreOpen && (
         <Modal title="Mais" onClose={() => setMoreOpen(false)}>
           <div className="more-list">
-            {TABS.filter((t) => !t.primary).map((t) => (
+            {tabs.filter((t) => !t.primary).map((t) => (
               <button key={t.id} className={`nav-item${tab === t.id ? " active" : ""}`} onClick={() => go(t.id)}>
                 {t.icon}
                 {t.label}
