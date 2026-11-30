@@ -908,3 +908,9 @@ td select {
   height: 48px;
   font-size: 1.2rem;
 }
+
+/* Danger zone: confirmation form and server copies (wraps on phones). */
+.stack { display: grid; gap: 12px; }
+.snapshot-list { list-style: none; margin: 0; padding: 0; }
+.snapshot-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid rgb(128 128 128 / 25%); }
+.snapshot-list .grow { flex: 1 1 180px; }

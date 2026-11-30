@@ -119,3 +119,23 @@ export interface PluggyAccountInfo {
   owner: string | null;
   last4: string | null;
 }
+
+export interface Snapshot {
+  id: number;
+  reason: "reset" | "restore";
+  createdAt: string;
+  transactions: number;
+}
+
+export interface DataCounts {
+  transactions: number;
+  accounts: number;
+  categories: number;
+  rules: number;
+}
+
+export interface DataPreview {
+  current: DataCounts;
+  incoming: DataCounts | null;
+  exportedAt: string | null;
+}

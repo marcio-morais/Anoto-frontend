@@ -4,6 +4,7 @@ import { ErrorBox } from "../components";
 import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { CategoryType, Meta, Rule } from "../types";
+import DangerZone from "./DangerZone";
 
 export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => Promise<void> }) {
   const rules = useLoad(() => api<Rule[]>("/rules"), []);
@@ -260,6 +261,13 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
           </button>
         </div>
       </section>
+
+      <DangerZone
+        onChanged={async () => {
+          await reloadMeta();
+          rules.reload();
+        }}
+      />
     </>
   );
 }
