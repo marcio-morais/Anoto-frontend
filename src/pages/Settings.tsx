@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api, download } from "../api";
-import { ErrorBox } from "../components";
+import { ErrorBox, Section } from "../components";
 import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { CategoryType, Meta, Rule } from "../types";
@@ -86,13 +86,14 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
       <ErrorBox message={error} />
       {info && <div className="alert info">{info}</div>}
 
-      <section className="card">
-        <div className="card-head">
-          <h3>Regras de categorização</h3>
-          <button className="btn secondary" onClick={applyRules}>
+      <Section
+        title="Regras de categorização"
+        action={
+          <button className="btn secondary section-action" onClick={applyRules}>
             Aplicar aos lançamentos sem categoria
           </button>
-        </div>
+        }
+      >
         <p className="small muted">
           Se a descrição contiver o texto da regra (sem acento, maiúscula ou pontuação), a categoria é aplicada na
           importação, na sincronização e nos lançamentos manuais. A regra mais específica vence ("uber one" antes de "uber").
@@ -135,10 +136,9 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
             </table>
           </div>
         )}
-      </section>
+      </Section>
 
-      <section className="card">
-        <h3>Categorias</h3>
+      <Section title="Categorias">
         <form className="row" onSubmit={addCategory}>
           <input value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="Nova categoria" required />
           <select value={catType} onChange={(e) => setCatType(e.target.value as CategoryType)}>
@@ -167,10 +167,9 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
             </tbody>
           </table>
         </div>
-      </section>
+      </Section>
 
-      <section className="card">
-        <h3>Contas e cartões</h3>
+      <Section title="Contas e cartões">
         <div className="table-wrap">
           <table className="cards">
             <thead>
@@ -236,10 +235,9 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
             </tbody>
           </table>
         </div>
-      </section>
+      </Section>
 
-      <section className="card">
-        <h3>Exportar dados</h3>
+      <Section title="Exportar dados">
         <p className="small muted">
           A planilha traz todos os lançamentos, para abrir no Excel. O backup completo guarda também contas, categorias,
           regras e usuários (sem senhas). Os arquivos têm seus dados financeiros: guarde em lugar seguro.
@@ -260,7 +258,7 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
             Backup completo (JSON)
           </button>
         </div>
-      </section>
+      </Section>
 
       <DangerZone
         onChanged={async () => {

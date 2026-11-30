@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { api, download } from "../api";
-import { ErrorBox, Modal } from "../components";
+import { ErrorBox, Modal, Section } from "../components";
 import { todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import type { DataPreview, Snapshot } from "../types";
@@ -80,8 +80,7 @@ export default function DangerZone({ onChanged }: { onChanged: () => Promise<voi
   };
 
   return (
-    <section className="card">
-      <h3>Zona de risco</h3>
+    <Section title="Zona de risco">
       <p className="small muted">
         Restaurar troca os dados atuais pelos de um backup. Zerar apaga lançamentos, importações, contas e conexões Pluggy;
         usuários, categorias e regras ficam. Antes de qualquer um dos dois, um backup é baixado e outro é guardado no servidor.
@@ -172,6 +171,6 @@ export default function DangerZone({ onChanged }: { onChanged: () => Promise<voi
           </form>
         </Modal>
       )}
-    </section>
+    </Section>
   );
 }

@@ -131,10 +131,10 @@ export default function Transactions({ meta, currentUserId }: { meta: Meta; curr
         </div>
 
         <ErrorBox message={error ?? actionError} />
-        {loading && !data && <p className="muted">Carregando…</p>}
-        {data && rows.length === 0 && <p className="empty">Nenhum lançamento com esses filtros.</p>}
+        {loading && <p className="muted" role="status">Carregando…</p>}
+        {data && !loading && rows.length === 0 && <p className="empty">Nenhum lançamento com esses filtros.</p>}
         {rows.length > 0 && (
-          <>
+          <div className={`month-data${loading ? " stale" : ""}`}>
           <div className="table-wrap only-desktop">
             <table>
               <thead>
@@ -251,7 +251,7 @@ export default function Transactions({ meta, currentUserId }: { meta: Meta; curr
               </div>
             ))}
           </div>
-          </>
+          </div>
         )}
       </section>
 

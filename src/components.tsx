@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from "react";
-import { brl } from "./format";
+import { useEffect, useState, type ReactNode } from "react";
+import { brl, monthLabel } from "./format";
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
@@ -22,6 +22,24 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
+/** A card that starts closed on phones and opens on tap; on larger screens it is always open. */
+export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className={`card collapsible${open ? " open" : ""}`}>
+      <div className="card-head">
+        <h3>
+          <button type="button" className="section-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {title}
+          </button>
+        </h3>
+        {action}
+      </div>
+      <div className="section-body">{children}</div>
+    </section>
+  );
+}
+
 export function Money({ value, signed = true }: { value: number; signed?: boolean }) {
   const cls = signed ? (value < 0 ? "neg" : value > 0 ? "pos" : "") : "";
   return <span className={`num ${cls}`}>{brl(value)}</span>;
@@ -37,7 +55,13 @@ export function MonthPicker({ month, onChange }: { month: string; onChange: (m: 
       <button className="btn secondary small" onClick={() => onChange(shift(month, -1))} aria-label="Mês anterior">
         ←
       </button>
-      <input type="month" aria-label="Mês e ano" value={month} onChange={(e) => e.target.value && onChange(e.target.value)} />
+      {/* on phones the app draws the field and the real input sits invisible on top, to open the system picker */}
+      <span className="month-field">
+        <span className="month-text" aria-hidden="true">
+          {monthLabel(month)}
+        </span>
+        <input type="month" aria-label="Mês e ano" value={month} onChange={(e) => e.target.value && onChange(e.target.value)} />
+      </span>
       <button className="btn secondary small" onClick={() => onChange(shift(month, 1))} aria-label="Próximo mês">
         →
       </button>

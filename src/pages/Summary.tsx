@@ -108,9 +108,9 @@ export default function Summary({ meta }: { meta: Meta }) {
         <MonthPicker month={month} onChange={setMonth} />
       </div>
       <ErrorBox message={error} />
-      {loading && !data && <p className="muted">Carregando…</p>}
+      {loading && <p className="muted" role="status">Carregando…</p>}
       {data && (
-        <>
+        <div className={`month-data${loading ? " stale" : ""}`}>
           <div className="hero only-mobile">
             <div>
               <div className="lbl">Saldo do mês</div>
@@ -180,7 +180,7 @@ export default function Summary({ meta }: { meta: Meta }) {
           <CategoryTable title="Despesas por categoria" lines={data.expenseByCategory} total={data.expense} />
           <CategoryTable title="Receitas" lines={data.incomeByCategory} total={data.income} />
           {meta.categories.length === 0 && <p className="muted">Nenhuma categoria cadastrada.</p>}
-        </>
+        </div>
       )}
     </>
   );
