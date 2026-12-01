@@ -34,9 +34,16 @@ export interface Meta {
   chatEnabled?: boolean; // absent while the API is older than the web app
 }
 
+/** Entries behind an answer, offered as a download. */
+export interface ChatFile {
+  title: string;
+  rows: { date: string; description: string; category: string; account: string | null; amount: number; installment: string | null }[];
+}
+
 export interface ChatReply {
   answer: string;
   queries: string[]; // what was consulted, in Portuguese
+  files?: ChatFile[]; // absent while the API is older than the web app
 }
 
 export interface Tx {

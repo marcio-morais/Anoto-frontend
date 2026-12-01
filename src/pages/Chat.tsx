@@ -3,8 +3,10 @@ import { api } from "../api";
 import { ErrorBox } from "../components";
 import Logo from "../Logo";
 import { errMsg } from "../hooks";
-import type { ChatReply } from "../types";
+import type { ChatFile, ChatReply } from "../types";
+import AnswerFiles from "./AnswerFiles";
 import Thinking from "./Thinking";
+import { useSpeech } from "./useSpeech";
 
 // short label on the chip, whole question sent
 const EXAMPLES = [
@@ -22,6 +24,7 @@ interface Turn {
   role: "user" | "assistant";
   content: string;
   queries?: string[];
+  files?: ChatFile[];
 }
 
 /**
@@ -49,7 +52,7 @@ export function useChat() {
       const messages = history.slice(-HISTORY).map((t) => ({ role: t.role, content: t.content.slice(0, MAX_CHARS) }));
       const reply = await api<ChatReply>("/chat", { method: "POST", body: { messages } });
       if (id !== conversation.current) return;
-      setTurns([...history, { role: "assistant", content: reply.answer, queries: reply.queries }]);
+      setTurns([...history, { role: "assistant", content: reply.answer, queries: reply.queries, files: reply.files }]);
     } catch (err) {
       if (id !== conversation.current) return;
       onFailure();
@@ -112,6 +115,13 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
   const box = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState<number | null>(null);
   const empty = turns.length === 0;
+  const speech = useSpeech(setDraft);
+
+  const submit = () => {
+    if (!draft.trim() || busy) return;
+    speech.cancel();
+    ask(draft);
+  };
 
   useEffect(() => {
     // the newest answer, with the question box right below it
@@ -136,13 +146,13 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
 
   const send = (e: FormEvent) => {
     e.preventDefault();
-    ask(draft);
+    submit();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
     e.preventDefault();
-    ask(draft);
+    submit();
   };
 
   const copy = (text: string, index: number) => {
@@ -155,7 +165,7 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
       <h2 className="sr-only">Perguntar</h2>
       {!empty && (
         <div className="chat-top">
-          <button type="button" className="btn secondary small" onClick={clear}>
+          <button type="button" className="btn secondary small" onClick={() => { speech.cancel(); clear(); }}>
             Nova conversa
           </button>
         </div>
@@ -179,6 +189,7 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
               <div key={i} className="bubble assistant">
                 {t.queries && t.queries.length > 0 && <div className="consulted">Consultou: {t.queries.join("; ")}</div>}
                 <div className="answer">{t.content}</div>
+                {t.files && t.files.length > 0 && <AnswerFiles files={t.files} />}
                 <div className="answer-actions">
                   <button type="button" onClick={() => copy(t.content, i)} aria-label="Copiar resposta" title="Copiar">
                     {icon("M9 9h10v11H9zM5 15V4h10")}
@@ -198,7 +209,7 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
       )}
 
       <div className="chat-composer">
-        <ErrorBox message={error} />
+        <ErrorBox message={error ?? speech.error} />
         <form className="chat-box" onSubmit={send}>
           <textarea
             ref={box}
@@ -210,9 +221,21 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
             onKeyDown={onKeyDown}
             maxLength={MAX_CHARS}
           />
+          {speech.supported && (
+            <button
+              type="button"
+              className="chat-mic"
+              aria-pressed={speech.listening}
+              aria-label={speech.listening ? "Parar de ouvir" : "Falar a pergunta"}
+              title={speech.listening ? "Parar de ouvir" : "Falar a pergunta"}
+              onClick={() => (speech.listening ? speech.stop() : speech.start(draft))}
+            >
+              {icon("M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v3")}
+            </button>
+          )}
           {/* keys keep the two apart: a click on "Parar" must never end up submitting */}
           {busy ? (
-            <button key="stop" type="button" className="chat-send" onClick={stop} aria-label="Parar" title="Parar">
+            <button key="stop" type="button" className="chat-send stopping" onClick={stop} aria-label="Parar" title="Parar">
               <span className="stop-square" aria-hidden="true" />
             </button>
           ) : (
@@ -233,9 +256,11 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
         )}
 
         <p className="chat-note">
-          {empty
-            ? "A IA pode errar. A pergunta e os lançamentos consultados (descrições, valores, datas e categorias) são enviados à Cloudflare."
-            : "A IA pode errar. Confira o que foi consultado."}
+          {speech.listening
+            ? "Ouvindo… o áudio é transcrito pelo serviço de voz do navegador."
+            : empty
+              ? `A IA pode errar. A pergunta e os lançamentos consultados (descrições, valores, datas e categorias) são enviados à Cloudflare.${speech.supported ? " Pelo microfone, o áudio é transcrito pelo serviço de voz do navegador (no Chrome, o do Google)." : ""}`
+              : "A IA pode errar. Confira o que foi consultado."}
         </p>
       </div>
     </div>

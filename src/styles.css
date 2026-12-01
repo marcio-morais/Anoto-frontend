@@ -1925,6 +1925,88 @@ main:has(.chat) {
   width: 20px;
   height: 20px;
 }
+/* a ring that breathes around the stop button while the answer is on its way */
+.chat-send.stopping {
+  position: relative;
+}
+.chat-send.stopping::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--accent);
+  border-radius: 15px;
+  animation: chat-ring 1.4s ease-out infinite;
+}
+@keyframes chat-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+.chat-mic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chat-mic:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chat-mic[aria-pressed="true"] {
+  background: var(--neg);
+  color: var(--surface);
+  animation: chat-listening 1.2s ease-in-out infinite;
+}
+@keyframes chat-listening {
+  50% {
+    opacity: 0.65;
+  }
+}
+.chat-mic .icon {
+  width: 20px;
+  height: 20px;
+}
+.answer-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.answer-file-actions {
+  display: flex;
+  gap: 8px;
+}
+.answer-file-name {
+  display: grid;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-send.stopping::after {
+    animation: none;
+    opacity: 0.5;
+  }
+  .chat-mic[aria-pressed="true"] {
+    animation: none;
+  }
+}
 .stop-square {
   width: 13px;
   height: 13px;
