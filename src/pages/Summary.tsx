@@ -1,4 +1,4 @@
-import type { AccountScope } from "../accountScope";
+import { scopeView, type AccountScope } from "../accountScope";
 import { api } from "../api";
 import { useState } from "react";
 import { CategoryIcon, colorOf } from "../categoryLooks";
@@ -7,8 +7,10 @@ import { brl, currentMonth, monthLabel, shiftMonth } from "../format";
 import { useLoad } from "../hooks";
 import { categoryKey } from "../txView";
 import type { CategoryLine, Meta, Suggestion, Summary as SummaryData } from "../types";
+import AccountSummary from "./AccountSummary";
 
 const MONTHS_AHEAD = 4;
+const HISTORY = 4; // months shown for a bank account, the chosen one included
 const TOP = 5;
 const CHANGES = 3;
 
@@ -47,13 +49,16 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
   const [month, setMonth] = useState(currentMonth());
   const only = accountsParam(accounts);
   const load = (m: string) => api<SummaryData>(`/summary?month=${m}${only && `&accounts=${only}`}`);
-  // the chosen month, the one before it and the ones after it (for the installments ahead)
+  const { bankOnly } = scopeView(meta.accounts, scope);
+  // the chosen month and either the ones before it (a bank account) or the one before and the installments ahead
   const view = useLoad(async () => {
-    const [now, before, ...ahead] = await Promise.all(
-      [0, -1, ...Array.from({ length: MONTHS_AHEAD }, (_, i) => i + 1)].map((d) => load(shiftMonth(month, d))),
-    );
-    return { only, now, before, ahead };
-  }, [month, only]);
+    const offsets = bankOnly
+      ? Array.from({ length: HISTORY }, (_, i) => -i)
+      : [0, -1, ...Array.from({ length: MONTHS_AHEAD }, (_, i) => i + 1)];
+    const answers = await Promise.all(offsets.map((d) => load(shiftMonth(month, d))));
+    const [now, before, ...rest] = answers;
+    return { only, bankOnly, now, before, ahead: bankOnly ? [] : rest, history: bankOnly ? [...answers].reverse() : [] };
+  }, [month, only, bankOnly]);
   const pairs = useLoad(() => api<Suggestion[]>("/reconcile/suggestions"), [month]);
   const possibleDuplicates = pairs.data?.length ?? 0;
 
@@ -61,7 +66,7 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
   const data = view.data;
   const now = data?.now;
   // numbers of another selection are not worth showing, not even dimmed
-  const filtering = data !== null && data.only !== only && !view.error;
+  const filtering = data !== null && (data.only !== only || data.bankOnly !== bankOnly) && !view.error;
   // who owes whom only makes sense over every account
   const settlement = only ? undefined : now?.settlement;
   const creditor = settlement?.balances.filter((b) => b.net > 0.005).sort((a, b) => b.net - a.net)[0];
@@ -86,6 +91,7 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
       {view.loading && data && !filtering && <p className="muted loading-note" role="status">Carregando…</p>}
       {data && now && !filtering && (
         <div className={`month-data${view.loading ? " stale" : ""}`}>
+          {!data.bankOnly && (
           <div className="month-card summary-card">
             <span className="small">Gastos de {monthName(now.month)}</span>
             <b className="spent num">{brl(now.expense)}</b>
@@ -100,6 +106,7 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
               <span>Saldo {brl(now.net)}</span>
             </span>
           </div>
+          )}
 
           {possibleDuplicates > 0 && (
             <div className="alert warn">
@@ -108,9 +115,13 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
             </div>
           )}
 
+          {data.bankOnly && <AccountSummary meta={meta} months={data.history} onOpenCategory={(key) => onOpenTransactions(month, key)} />}
+
           {/* two independent columns, so a short card never leaves a hole beside a tall one */}
+          {!data.bankOnly && (
           <div className="summary-grid">
             <div className="summary-col">
+              {committed.some((c) => c.total > 0) && (
               <section className="card committed">
                 <h3>Já comprometido em parcelas</h3>
                 <ul className="bar-list">
@@ -126,6 +137,7 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
                 </ul>
                 <p className="small muted">Só o que já está registrado como parcela. Contas fixas não entram.</p>
               </section>
+              )}
 
               <section className="card changes">
                 <h3>O que mais mudou</h3>
@@ -170,8 +182,9 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
               </section>
             </div>
           </div>
+          )}
 
-          {settlement && settlement.sharedTotal > 0 && (
+          {!data.bankOnly && settlement && settlement.sharedTotal > 0 && (
             <section className="card">
               <h3>Gastos compartilhados</h3>
               <p>
@@ -194,7 +207,7 @@ export default function Summary({ meta, accounts, scope, onScope, onOpenTransact
             </section>
           )}
 
-          {now.transfers !== 0 && (
+          {!data.bankOnly && now.transfers !== 0 && (
             <p className="muted small">
               Pagamentos de fatura e transferências ({brl(Math.abs(now.transfers))}) ficam fora dos totais para não contar duas
               vezes.

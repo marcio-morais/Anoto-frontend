@@ -1644,6 +1644,66 @@ button.tx-row.dim {
   min-height: 44px;
   padding: 4px 0;
 }
+/* lines that lead nowhere, such as transfers */
+.top-categories div.cat-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 1.5px solid transparent;
+}
+
+/* the Resumo of a bank account */
+.account-totals dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 24px;
+  justify-content: start;
+  margin: 6px 0 0;
+}
+.account-totals dt,
+.account-totals dd {
+  margin: 0;
+  align-self: baseline;
+}
+.account-totals dd {
+  text-align: right;
+  font-weight: 650;
+}
+.account-totals .left {
+  font-size: 1.5rem;
+  font-weight: 750;
+}
+@media (max-width: 640px) {
+  .account-totals dl {
+    justify-content: center;
+    text-align: left;
+  }
+}
+.bar-list .pair {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.bar-list .pair > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bar-list .pair b {
+  min-width: 6.5rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.history-key span {
+  margin-left: 8px;
+}
+.history-key span:first-child {
+  margin-left: 0;
+}
 @media (max-width: 900px) {
   .summary-grid {
     grid-template-columns: minmax(0, 1fr);

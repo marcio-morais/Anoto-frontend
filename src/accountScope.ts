@@ -1,4 +1,4 @@
-import type { Account, AccountKind } from "./types";
+import type { Account, AccountKind, Summary } from "./types";
 
 /** What Resumo and Lançamentos show: a connection (or manual account) and a type of account. "" is "all". */
 export interface AccountScope {
@@ -33,5 +33,18 @@ export function scopeView(accounts: Account[], scope: AccountScope) {
   const kind: AccountKind | "" = scope.kind && kinds.length > 1 && kinds.includes(scope.kind) ? scope.kind : "";
   const ids = source || kind ? inSource.filter((a) => !kind || a.kind === kind).map((a) => a.id).sort((a, b) => a - b) : [];
 
-  return { sources, kinds, source, kind, ids };
+  const chosen = inSource.filter((a) => !kind || a.kind === kind);
+  // checking and savings only: what matters there is money in and out, not card bills ahead
+  const bankOnly = chosen.length > 0 && chosen.every((a) => a.kind === "checking" || a.kind === "savings");
+
+  return { sources, kinds, source, kind, ids, bankOnly };
+}
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** A bank account's month: everything that came in and went out, card bill payments included. */
+export function bankTotals(s: Pick<Summary, "income" | "expense" | "transfersIn" | "transfersOut">) {
+  const moneyIn = cents(s.income + (s.transfersIn ?? 0));
+  const moneyOut = cents(s.expense + (s.transfersOut ?? 0));
+  return { moneyIn, moneyOut, left: cents(moneyIn - moneyOut) };
 }

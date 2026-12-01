@@ -84,6 +84,8 @@ export interface Summary {
   expense: number;
   net: number;
   transfers: number;
+  transfersIn?: number; // absent while the API is older than the web app
+  transfersOut?: number;
   expenseByCategory: CategoryLine[];
   incomeByCategory: CategoryLine[];
   settlement: { sharedTotal: number; balances: { userId: number; name: string; net: number }[] };

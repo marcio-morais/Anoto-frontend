@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AccountScope } from "../accountScope";
+import { scopeView, type AccountScope } from "../accountScope";
 import { api } from "../api";
 import { AccountFilter, accountsParam, ChipRow, ErrorBox, MonthPicker, Skeleton } from "../components";
 import { currentMonth, formatDate } from "../format";
@@ -31,6 +31,7 @@ interface Props {
 
 export default function Transactions({ meta, currentUserId, start, accounts, scope, onScope }: Props) {
   const only = accountsParam(accounts);
+  const { bankOnly } = scopeView(meta.accounts, scope);
   const [month, setMonth] = useState(start?.month ?? currentMonth());
   const [view, setView] = useState<View>("list");
   const [category, setCategory] = useState<string | null>(start?.category ?? null); // tapped on a bar
@@ -69,8 +70,8 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
 
   const view_: View = allMonths && view === "calendar" ? "list" : view;
   let rows = list.data?.rows ?? [];
-  // bill payments and transfers are neither: they stay out here as they do from the totals
-  if (direction) rows = rows.filter((t) => t.categoryType !== "transfer" && (direction === "in" ? t.amount > 0 : t.amount < 0));
+  // bill payments and transfers are neither, as in the totals; for a bank account they are money like any other
+  if (direction) rows = rows.filter((t) => (bankOnly || t.categoryType !== "transfer") && (direction === "in" ? t.amount > 0 : t.amount < 0));
   if (!allMonths && category !== null) {
     rows = rows.filter((t) => categoryKey(t.categoryId) === category && (category !== "none" || t.amount < 0));
   }
@@ -145,7 +146,7 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
 
       <div className={`month-data${loading && !oldList && !oldTotals ? " stale" : ""}`} hidden={first}>
         {!allMonths && oldTotals && <Skeleton blocks={[110, 44]} />}
-        {!allMonths && !oldTotals && summary.data && <MonthSummary summary={summary.data} meta={meta} selected={category} onSelect={selectCategory} />}
+        {!allMonths && !oldTotals && summary.data && <MonthSummary summary={summary.data} meta={meta} selected={category} onSelect={selectCategory} bankOnly={bankOnly} />}
 
         <div className={`tx-toolbar${filtersOpen ? " open" : ""}`}>
           <div className="tabs" role="tablist" aria-label="Visão">
