@@ -2254,6 +2254,28 @@ body:has(.ptr.busy) .loading-note {
 .nickname-box.open {
   display: grid;
 }
+.nickname-find {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+}
+.nickname-find a.link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: none;
+}
+.nickname-find a.link:hover {
+  text-decoration: underline;
+}
+.nickname-box p {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .nickname-find a.link {
+    min-height: 44px;
+  }
+}
 .nickname-list {
   display: grid;
   gap: 8px;
