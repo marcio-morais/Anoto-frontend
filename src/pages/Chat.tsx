@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { api } from "../api";
 import { ErrorBox } from "../components";
+import Logo from "../Logo";
 import { errMsg } from "../hooks";
 import type { ChatReply } from "../types";
+import Thinking from "./Thinking";
 
+// short label on the chip, whole question sent
 const EXAMPLES = [
-  "Quanto gastei com supermercado nos últimos três meses?",
-  "Por que este mês está diferente do anterior?",
-  "Quanto já está comprometido em parcelas no mês que vem?",
-  "Quais foram minhas cinco maiores compras do mês?",
+  ["Supermercado em 3 meses", "Quanto gastei com supermercado nos últimos três meses?"],
+  ["Por que o mês mudou?", "Por que este mês está diferente do anterior?"],
+  ["Parcelas do mês que vem", "Quanto já está comprometido em parcelas no mês que vem?"],
+  ["Maiores compras do mês", "Quais foram minhas cinco maiores compras do mês?"],
 ];
 // the API takes the last 10 messages, 4000 characters each
 const HISTORY = 10;
 const MAX_CHARS = 4000;
+const BOX_MAX_HEIGHT = 160; // the question box scrolls past this
 
 interface Turn {
   role: "user" | "assistant";
@@ -31,14 +35,14 @@ export function useChat() {
   const [error, setError] = useState<string | null>(null);
   // bumped by clear(), so an answer still on its way is thrown away
   const conversation = useRef(0);
+  // the question being answered: when it left, and how to undo it
+  const pending = useRef({ since: 0, undo: () => {} });
 
-  const ask = async (question: string) => {
-    const content = question.trim();
-    if (!content || busy) return;
+  /** Asks for the answer to `history`; on failure the conversation goes back to what it was. */
+  const answer = async (history: Turn[], onFailure: () => void) => {
     const id = conversation.current;
-    const history = [...turns, { role: "user" as const, content }];
+    pending.current = { since: Date.now(), undo: onFailure };
     setTurns(history);
-    setDraft("");
     setBusy(true);
     setError(null);
     try {
@@ -48,13 +52,36 @@ export function useChat() {
       setTurns([...history, { role: "assistant", content: reply.answer, queries: reply.queries }]);
     } catch (err) {
       if (id !== conversation.current) return;
-      // give the question back so it can be sent again
-      setTurns(turns);
-      setDraft(content);
+      onFailure();
       setError(errMsg(err));
     } finally {
       if (id === conversation.current) setBusy(false);
     }
+  };
+
+  const ask = (question: string) => {
+    const content = question.trim();
+    if (!content || busy) return;
+    setDraft("");
+    void answer([...turns, { role: "user", content }], () => {
+      // give the question back so it can be sent again, unless something else was typed meanwhile
+      setTurns(turns);
+      setDraft((typed) => typed || content);
+    });
+  };
+
+  /** Asks the last question again, replacing its answer. */
+  const redo = () => {
+    if (busy || turns[turns.length - 1]?.role !== "assistant") return;
+    void answer(turns.slice(0, -1), () => setTurns(turns));
+  };
+
+  /** Gives up on the answer. The server still finishes it; it is just not shown. */
+  const stop = () => {
+    if (!busy) return;
+    conversation.current++;
+    setBusy(false);
+    pending.current.undo();
   };
 
   const clear = useCallback(() => {
@@ -65,73 +92,152 @@ export function useChat() {
     setError(null);
   }, []);
 
-  return { turns, draft, setDraft, busy, error, ask, clear };
+  return { turns, draft, setDraft, busy, since: pending.current.since, error, ask, redo, stop, clear };
 }
 
-export default function Chat({ chat }: { chat: ReturnType<typeof useChat> }) {
-  const { turns, draft, setDraft, busy, error, ask, clear } = chat;
-  const end = useRef<HTMLDivElement>(null);
+function greeting(name: string) {
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+  return `${hello}, ${name.trim().split(" ")[0]}`;
+}
+
+const icon = (d: string): ReactNode => (
+  <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+
+export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>; name: string }) {
+  const { turns, draft, setDraft, busy, since, error, ask, redo, stop, clear } = chat;
+  const box = useRef<HTMLTextAreaElement>(null);
+  const [copied, setCopied] = useState<number | null>(null);
+  const empty = turns.length === 0;
+
   useEffect(() => {
-    // braces on purpose: recent browsers return a promise here, which React would take for a cleanup function
-    if (turns.length > 0) end.current?.scrollIntoView({ block: "end" });
+    // the newest answer, with the question box right below it
+    if (turns.length > 0) window.scrollTo(0, document.body.scrollHeight);
   }, [turns.length, busy]);
+
+  // the box grows with the question
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "";
+    // empty means one line: a placeholder that wraps on a narrow screen must not count
+    if (!draft) return;
+    el.style.height = `${Math.min(el.scrollHeight, BOX_MAX_HEIGHT)}px`;
+  }, [draft]);
+
+  useEffect(() => {
+    if (copied === null) return;
+    const timer = setTimeout(() => setCopied(null), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const send = (e: FormEvent) => {
     e.preventDefault();
     ask(draft);
   };
 
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    e.preventDefault();
+    ask(draft);
+  };
+
+  const copy = (text: string, index: number) => {
+    // without clipboard access nothing happens, and "Copiado" does not show
+    navigator.clipboard?.writeText(text).then(() => setCopied(index), () => {});
+  };
+
   return (
-    <div className="chat">
-      <div className="row">
-        <h2 className="grow">Perguntar</h2>
-        {turns.length > 0 && (
-          <button className="btn secondary small" onClick={clear}>
+    <div className={`chat${empty ? " empty" : ""}`}>
+      <h2 className="sr-only">Perguntar</h2>
+      {!empty && (
+        <div className="chat-top">
+          <button type="button" className="btn secondary small" onClick={clear}>
             Nova conversa
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
-      {turns.length === 0 && (
-        <>
-          <p className="small muted">
-            Pergunte sobre os seus gastos. A pergunta e os lançamentos consultados (descrições, valores, datas e categorias)
-            são enviados à Cloudflare. A IA pode errar: confira o que foi consultado.
-          </p>
+      {empty && (
+        <p className="chat-greeting">
+          <Logo size={34} />
+          {greeting(name)}
+        </p>
+      )}
+
+      {!empty && (
+        <div className="chat-log" aria-live="polite">
+          {turns.map((t, i) =>
+            t.role === "user" ? (
+              <div key={i} className="bubble user">
+                <div className="answer">{t.content}</div>
+              </div>
+            ) : (
+              <div key={i} className="bubble assistant">
+                {t.queries && t.queries.length > 0 && <div className="consulted">Consultou: {t.queries.join("; ")}</div>}
+                <div className="answer">{t.content}</div>
+                <div className="answer-actions">
+                  <button type="button" onClick={() => copy(t.content, i)} aria-label="Copiar resposta" title="Copiar">
+                    {icon("M9 9h10v11H9zM5 15V4h10")}
+                  </button>
+                  {i === turns.length - 1 && (
+                    <button type="button" onClick={redo} disabled={busy} aria-label="Refazer resposta" title="Refazer">
+                      {icon("M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5")}
+                    </button>
+                  )}
+                  {copied === i && <span role="status">Copiado</span>}
+                </div>
+              </div>
+            ),
+          )}
+          {busy && <Thinking since={since} />}
+        </div>
+      )}
+
+      <div className="chat-composer">
+        <ErrorBox message={error} />
+        <form className="chat-box" onSubmit={send}>
+          <textarea
+            ref={box}
+            rows={1}
+            aria-label="Sua pergunta"
+            placeholder={empty ? "Pergunte sobre seus gastos" : "Responder…"}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKeyDown}
+            maxLength={MAX_CHARS}
+          />
+          {/* keys keep the two apart: a click on "Parar" must never end up submitting */}
+          {busy ? (
+            <button key="stop" type="button" className="chat-send" onClick={stop} aria-label="Parar" title="Parar">
+              <span className="stop-square" aria-hidden="true" />
+            </button>
+          ) : (
+            <button key="send" className="chat-send" disabled={!draft.trim()} aria-label="Enviar" title="Enviar">
+              {icon("M19 5v6a4 4 0 0 1-4 4H5M9 11l-4 4 4 4")}
+            </button>
+          )}
+        </form>
+
+        {empty && (
           <div className="chat-examples">
-            {EXAMPLES.map((q) => (
-              <button key={q} className="chat-example" onClick={() => ask(q)}>
-                {q}
+            {EXAMPLES.map(([label, question]) => (
+              <button key={label} type="button" className="chat-example" onClick={() => ask(question)} title={question}>
+                {label}
               </button>
             ))}
           </div>
-        </>
-      )}
+        )}
 
-      <div className="chat-log" aria-live="polite">
-        {turns.map((t, i) => (
-          <div key={i} className={`bubble ${t.role}`}>
-            <div className="answer">{t.content}</div>
-            {t.queries && t.queries.length > 0 && <div className="consulted">Consultou: {t.queries.join("; ")}</div>}
-          </div>
-        ))}
-        {busy && <p className="muted small">Consultando…</p>}
+        <p className="chat-note">
+          {empty
+            ? "A IA pode errar. A pergunta e os lançamentos consultados (descrições, valores, datas e categorias) são enviados à Cloudflare."
+            : "A IA pode errar. Confira o que foi consultado."}
+        </p>
       </div>
-
-      <ErrorBox message={error} />
-      <form className="chat-form" onSubmit={send}>
-        <input
-          aria-label="Sua pergunta"
-          placeholder="Sua pergunta"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          maxLength={MAX_CHARS}
-        />
-        <button className="btn" disabled={busy || !draft.trim()}>
-          Enviar
-        </button>
-      </form>
-      <div ref={end} />
     </div>
   );
 }

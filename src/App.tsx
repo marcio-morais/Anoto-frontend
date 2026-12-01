@@ -213,7 +213,7 @@ export default function App() {
         {tab === "transactions" && (
           <Transactions key={refresh} meta={meta} currentUserId={user.id} start={txStart} accounts={accounts} scope={scope} onScope={setScope} />
         )}
-        {tab === "chat" && <Chat chat={chat} />}
+        {tab === "chat" && <Chat chat={chat} name={user.name} />}
         {tab === "import" && <ImportPage meta={meta} reloadMeta={reloadMeta} />}
         {tab === "reconcile" && <Reconcile key={refresh} />}
         {tab === "pluggy" && <PluggyPage meta={meta} reloadMeta={reloadMeta} />}

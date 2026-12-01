@@ -6,7 +6,7 @@ React + Vite + TypeScript, plain CSS (light/dark, mobile adjustments), tab navig
 
 Code, names and comments in English; user-facing text in Portuguese. Amounts are signed (negative = money out): format only, never flip.
 
-The chat ("Perguntar", shown only when `meta.chatEnabled`) keeps the conversation in memory through `useChat` in `App`; signing out must clear it.
+The chat ("Perguntar", shown only when `meta.chatEnabled`) keeps the conversation in memory through `useChat` in `App`; signing out must clear it. Its layout is one centred column: the question box starts mid-screen and sticks to the foot once there is a conversation; Enter sends, Shift+Enter breaks the line; the note about what goes to the AI provider must stay visible.
 
 Resumo and Lançamentos share the account filter held in `App` (collapsed into one button on phones): connection, then account type (`accountScope.ts` turns them into `?accounts=1,2` on `/summary` and `/transactions`; no ids means all). A change of filter shows skeletons; a change of month dims the old numbers. With only checking and savings selected (`bankOnly`) the Resumo becomes money in and out (`AccountSummary`) and transfers, card bill payments included, count; the installments card shows only when there are installments. With only cards selected (`cardOnly`), Lançamentos offers à vista / parcelado instead of entradas / saídas.
 
