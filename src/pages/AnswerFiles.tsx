@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { brl } from "../format";
 import type { ChatFile } from "../types";
-import { COLUMNS, fileName, fileTotal, sheetData, toTxt } from "./chatFiles";
+import { COLUMNS, fileName, fileTotal, sheetData, toPdf, toTxt } from "./chatFiles";
+import { toImage } from "./chatImage";
 
 function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -12,7 +13,7 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-/** One card per list the answer consulted, to download as a spreadsheet or plain text. */
+/** One card per list the answer consulted, to download as spreadsheet, PDF, text or summary picture. */
 export default function AnswerFiles({ files }: { files: ChatFile[] }) {
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +30,17 @@ export default function AnswerFiles({ files }: { files: ChatFile[] }) {
 
   const text = (file: ChatFile) => save(new Blob([toTxt(file)], { type: "text/plain;charset=utf-8" }), fileName(file.title, "txt"));
 
+  const pdf = (file: ChatFile) => save(new Blob([toPdf(file)], { type: "application/pdf" }), fileName(file.title, "pdf"));
+
+  const image = async (file: ChatFile) => {
+    setError(null);
+    try {
+      save(await toImage(file), fileName(file.title, "png"));
+    } catch {
+      setError("Não consegui gerar a imagem neste navegador.");
+    }
+  };
+
   return (
     <>
       {files.map((file) => (
@@ -43,8 +55,14 @@ export default function AnswerFiles({ files }: { files: ChatFile[] }) {
             <button type="button" className="btn secondary small" onClick={() => void excel(file)}>
               Excel
             </button>
+            <button type="button" className="btn secondary small" onClick={() => pdf(file)}>
+              PDF
+            </button>
             <button type="button" className="btn secondary small" onClick={() => text(file)}>
               TXT
+            </button>
+            <button type="button" className="btn secondary small" onClick={() => void image(file)}>
+              Imagem
             </button>
           </span>
         </div>

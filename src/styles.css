@@ -1991,6 +1991,7 @@ main:has(.chat) {
 }
 .answer-file-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .answer-file-name {
