@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { scopeView, type AccountScope } from "../accountScope";
+import { useEffect, useState } from "react";
+import { byPurchase, scopeView, spentIn, type AccountScope, type Purchase } from "../accountScope";
 import { api } from "../api";
 import { AccountFilter, accountsParam, ChipRow, ErrorBox, MonthPicker, Skeleton } from "../components";
-import { currentMonth, formatDate } from "../format";
+import { brl, currentMonth, formatDate } from "../format";
 import { errMsg, useLoad } from "../hooks";
 import { categoryKey } from "../txView";
 import type { Meta, Summary, Tx } from "../types";
@@ -19,6 +19,11 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: "in", label: "Entradas" },
   { value: "out", label: "Saídas" },
 ];
+const PURCHASES: { value: Purchase; label: string }[] = [
+  { value: "", label: "Tudo" },
+  { value: "single", label: "À vista" },
+  { value: "installments", label: "Parcelado" },
+];
 
 interface Props {
   meta: Meta;
@@ -31,7 +36,7 @@ interface Props {
 
 export default function Transactions({ meta, currentUserId, start, accounts, scope, onScope }: Props) {
   const only = accountsParam(accounts);
-  const { bankOnly } = scopeView(meta.accounts, scope);
+  const { bankOnly, cardOnly } = scopeView(meta.accounts, scope);
   const [month, setMonth] = useState(start?.month ?? currentMonth());
   const [view, setView] = useState<View>("list");
   const [category, setCategory] = useState<string | null>(start?.category ?? null); // tapped on a bar
@@ -40,6 +45,9 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
   const [categoryId, setCategoryId] = useState("");
   const [status, setStatus] = useState("");
   const [direction, setDirection] = useState<Direction>("");
+  const [purchase, setPurchase] = useState<Purchase>("");
+  // a card view offers purchases, any other offers money in and out: a row that goes away takes its choice along
+  useEffect(() => (cardOnly ? setDirection("") : setPurchase("")), [cardOnly]);
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -71,13 +79,15 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
   const view_: View = allMonths && view === "calendar" ? "list" : view;
   let rows = list.data?.rows ?? [];
   // bill payments and transfers are neither, as in the totals; for a bank account they are money like any other
-  if (direction) rows = rows.filter((t) => (bankOnly || t.categoryType !== "transfer") && (direction === "in" ? t.amount > 0 : t.amount < 0));
+  if (cardOnly) rows = byPurchase(rows, purchase);
+  else if (direction) rows = rows.filter((t) => (bankOnly || t.categoryType !== "transfer") && (direction === "in" ? t.amount > 0 : t.amount < 0));
   if (!allMonths && category !== null) {
     rows = rows.filter((t) => categoryKey(t.categoryId) === category && (category !== "none" || t.amount < 0));
   }
   const monthRows = rows;
   if (view_ === "calendar" && day !== null) rows = rows.filter((t) => Number(t.date.slice(8, 10)) === day);
 
+  const chosen = cardOnly ? PURCHASES.find((p) => p.value === purchase && p.value) : DIRECTIONS.find((d) => d.value === direction && d.value);
   const categoryName = category === null ? null : category === "none" ? "Sem categoria" : meta.categories.find((c) => categoryKey(c.id) === category)?.name;
   const chip = [!allMonths && categoryName, view_ === "calendar" && day !== null && `dia ${day}`].filter(Boolean).join(" · ");
 
@@ -137,8 +147,12 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
         <h2>Lançamentos</h2>
         <MonthPicker month={month} onChange={changeMonth} />
       </div>
-      <AccountFilter accounts={meta.accounts} scope={scope} onChange={onScope} note={direction ? DIRECTIONS.find((d) => d.value === direction)?.label : undefined}>
-        <ChipRow label="Mostrar" options={DIRECTIONS} value={direction} onChange={setDirection} />
+      <AccountFilter accounts={meta.accounts} scope={scope} onChange={onScope} note={chosen?.label}>
+        {cardOnly ? (
+          <ChipRow label="Compra" options={PURCHASES} value={purchase} onChange={setPurchase} />
+        ) : (
+          <ChipRow label="Mostrar" options={DIRECTIONS} value={direction} onChange={setDirection} />
+        )}
       </AccountFilter>
       <ErrorBox message={list.error ?? summary.error ?? actionError} />
       {first && <Skeleton blocks={[110, 44, 56, 56, 56, 56]} />}
@@ -212,6 +226,13 @@ export default function Transactions({ meta, currentUserId, start, accounts, sco
               {chip} ×
             </button>
           </div>
+        )}
+
+        {cardOnly && purchase && !oldList && (
+          <p className="purchase-total" role="status">
+            {chosen?.label}: <b className="num">{brl(spentIn(rows))}</b>
+            <span className="muted"> · {rows.length} {rows.length === 1 ? "lançamento" : "lançamentos"}</span>
+          </p>
         )}
 
         {oldList && <Skeleton blocks={[56, 56, 56, 56]} />}

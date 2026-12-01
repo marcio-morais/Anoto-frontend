@@ -1971,3 +1971,12 @@ body:has(.ptr.busy) .loading-note {
     width: auto;
   }
 }
+
+/* what the listed card purchases add up to */
+.purchase-total {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+}

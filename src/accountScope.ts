@@ -1,4 +1,4 @@
-import type { Account, AccountKind, Summary } from "./types";
+import type { Account, AccountKind, Summary, Tx } from "./types";
 
 /** What Resumo and Lançamentos show: a connection (or manual account) and a type of account. "" is "all". */
 export interface AccountScope {
@@ -37,7 +37,18 @@ export function scopeView(accounts: Account[], scope: AccountScope) {
   // checking and savings only: what matters there is money in and out, not card bills ahead
   const bankOnly = chosen.length > 0 && chosen.every((a) => a.kind === "checking" || a.kind === "savings");
 
-  return { sources, kinds, source, kind, ids, bankOnly };
+  // credit cards only: purchases, at once or in installments, instead of money in and out
+  const cardOnly = chosen.length > 0 && chosen.every((a) => a.kind === "credit");
+
+  return { sources, kinds, source, kind, ids, bankOnly, cardOnly };
+}
+
+/** "single" is paid at once. Bill payments and transfers are not purchases. */
+export type Purchase = "" | "single" | "installments";
+
+export function byPurchase<T extends Pick<Tx, "installment" | "categoryType">>(rows: T[], purchase: Purchase): T[] {
+  if (!purchase) return rows;
+  return rows.filter((t) => t.categoryType !== "transfer" && Boolean(t.installment) === (purchase === "installments"));
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -48,3 +59,7 @@ export function bankTotals(s: Pick<Summary, "income" | "expense" | "transfersIn"
   const moneyOut = cents(s.expense + (s.transfersOut ?? 0));
   return { moneyIn, moneyOut, left: cents(moneyIn - moneyOut) };
 }
+
+/** What the listed purchases add up to. A manual entry reconciled with the bank's does not count twice. */
+export const spentIn = (rows: Pick<Tx, "amount" | "matchedTransactionId">[]) =>
+  cents(rows.reduce((sum, t) => (t.matchedTransactionId ? sum : sum - t.amount), 0));
