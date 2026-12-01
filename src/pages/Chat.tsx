@@ -193,7 +193,7 @@ export default function Chat({ chat, name }: { chat: ReturnType<typeof useChat>;
               </div>
             ),
           )}
-          {busy && <Thinking since={since} />}
+          {busy && <Thinking since={since} question={turns[turns.length - 1]?.content ?? ""} />}
         </div>
       )}
 
