@@ -4,6 +4,7 @@ import { ErrorBox, Modal } from "../components";
 import { parseAmount, todayIso } from "../format";
 import { errMsg } from "../hooks";
 import type { Meta, Tx } from "../types";
+import NicknameBox from "./NicknameBox";
 
 interface Props {
   meta: Meta;
@@ -72,6 +73,8 @@ export default function TransactionForm({ meta, currentUserId, editing, onClose,
 
   return (
     <Modal title={editing ? "Editar lançamento" : "Novo lançamento"} onClose={onClose}>
+      {/* outside the form: it saves on its own */}
+      {editing && <NicknameBox tx={editing} onSaved={onSaved} />}
       <form className="form-grid" onSubmit={submit}>
         <div className="span-2 seg" role="radiogroup" aria-label="Tipo">
           <label>

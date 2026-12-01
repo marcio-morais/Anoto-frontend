@@ -10,6 +10,8 @@ The chat ("Perguntar", shown only when `meta.chatEnabled`) keeps the conversatio
 
 Resumo and Lançamentos share the account filter held in `App` (collapsed into one button on phones): connection, then account type (`accountScope.ts` turns them into `?accounts=1,2` on `/summary` and `/transactions`; no ids means all). A change of filter shows skeletons; a change of month dims the old numbers. With only checking and savings selected (`bankOnly`) the Resumo becomes money in and out (`AccountSummary`) and transfers, card bill payments included, count; the installments card shows only when there are installments. With only cards selected (`cardOnly`), Lançamentos offers à vista / parcelado instead of entradas / saídas.
 
+Lançamentos shows the bank's text cleaned (`cleanMerchant`: statement city suffix and middleman prefix) or the person's nickname (`NicknameBox`, listed in Ajustes). Display only.
+
 Pull to refresh (`PullToRefresh`, on Resumo, Lançamentos and Conciliação) reloads `meta` and every mounted `useLoad`; the browser's own gesture is off.
 
 When the API contract changes, update `src/api.ts` and `src/types.ts`. Before finishing a change: `npm run build`.

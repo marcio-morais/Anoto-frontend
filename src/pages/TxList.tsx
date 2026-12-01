@@ -1,7 +1,7 @@
 import { CategoryIcon } from "../categoryLooks";
 import { Money } from "../components";
 import { brl, dayLabel } from "../format";
-import { byDay, cleanDescription } from "../txView";
+import { bankName, byDay, cleanDescription } from "../txView";
 import type { Meta, Tx } from "../types";
 
 export default function TxList({ rows, meta, onOpen }: { rows: Tx[]; meta: Meta; onOpen: (tx: Tx) => void }) {
@@ -26,7 +26,9 @@ export default function TxList({ rows, meta, onOpen }: { rows: Tx[]; meta: Meta;
                 <span className="tx-main">
                   <span className="tx-desc">{cleanDescription(tx)}</span>
                   <span className="tx-sub">
-                    {[tx.categoryName ?? "Sem categoria", showAccount && tx.accountName, showPerson && tx.paidByName].filter(Boolean).join(" · ")}
+                    {[tx.categoryName ?? "Sem categoria", tx.nickname && bankName(tx), showAccount && tx.accountName, showPerson && tx.paidByName]
+                      .filter(Boolean)
+                      .join(" · ")}
                     {tx.installment && <span className="badge">{tx.installment.replace("/", " de ")}</span>}
                     {tx.isShared && <span className="badge">compartilhado</span>}
                     {due && <span className="badge warn">{due}</span>}

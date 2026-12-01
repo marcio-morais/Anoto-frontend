@@ -67,6 +67,14 @@ export interface Tx {
   notes: string | null;
   matchedTransactionId: number | null;
   hasManualMatch: boolean;
+  nickname?: string | null; // absent while the API is older than the web app
+  nicknameId?: number | null;
+}
+
+export interface Nickname {
+  id: number;
+  pattern: string;
+  name: string;
 }
 
 export interface SummaryItem {

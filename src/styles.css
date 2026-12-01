@@ -2239,3 +2239,31 @@ body:has(.ptr.busy) .loading-note {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+/* nicknames for the bank's descriptions */
+.nickname-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.nickname-box.open {
+  display: grid;
+}
+.nickname-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nickname-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}

@@ -3,7 +3,7 @@ import { api, download } from "../api";
 import { ErrorBox, Section, Skeleton } from "../components";
 import { KIND_LABEL, TYPE_LABEL, todayIso } from "../format";
 import { errMsg, useLoad } from "../hooks";
-import type { Category, CategoryType, Meta, Rule } from "../types";
+import type { Category, CategoryType, Meta, Rule, Nickname } from "../types";
 import DangerZone from "./DangerZone";
 import SyncCard from "./SyncCard";
 import CategoryEditor from "./CategoryEditor";
@@ -12,6 +12,7 @@ import { CategoryIcon, type Look } from "../categoryLooks";
 
 export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta: () => Promise<void> }) {
   const rules = useLoad(() => api<Rule[]>("/rules"), []);
+  const nicknames = useLoad(() => api<Nickname[]>("/nicknames"), []);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [catName, setCatName] = useState("");
@@ -54,6 +55,12 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
     guard(async () => {
       await api(`/rules/${id}`, { method: "DELETE" });
       rules.reload();
+    });
+
+  const removeNickname = (id: number) =>
+    guard(async () => {
+      await api(`/nicknames/${id}`, { method: "DELETE" });
+      nicknames.reload();
     });
 
   const applyRules = () =>
@@ -189,6 +196,26 @@ export default function Settings({ meta, reloadMeta }: { meta: Meta; reloadMeta:
           }}
         />
       )}
+
+      <Section title="Apelidos">
+        <p className="small muted">
+          Nomes que você deu a descrições difíceis de reconhecer. Para criar um, toque no lançamento em Lançamentos.
+        </p>
+        {nicknames.data?.length === 0 && <p className="empty">Nenhum apelido ainda.</p>}
+        <ul className="nickname-list">
+          {nicknames.data?.map((n) => (
+            <li key={n.id}>
+              <span className="grow">
+                <b>{n.name}</b>
+                <span className="small muted"> · contém “{n.pattern}”</span>
+              </span>
+              <button type="button" className="btn secondary small" onClick={() => removeNickname(n.id)} aria-label={`Remover ${n.name}`}>
+                Remover
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       <Section title="Contas e cartões">
         <div className="table-wrap">
